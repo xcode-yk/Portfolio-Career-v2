@@ -158,23 +158,43 @@
   .exp-card li:nth-child(5) { transition-delay: 0.5s; }
   .exp-card li:nth-child(6) { transition-delay: 0.6s; }
 
-  .edu-card {
-    @apply glass-card p-7 transition-all duration-300 ease-out;
-    @apply hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6)] hover:-translate-y-1;
+  /* === TIKET 06: EDUCATION === */
+  /* Night-library scene behind the chapter. The picture is oversized
+     (112% tall, pulled up 6%) so the ScrollTrigger drift in main.js
+     never exposes an edge; the shade fades it into the page black at
+     both ends and keeps the ink-heavy art off the card text. */
+  .edu-scene {
+    @apply absolute left-0 w-full pointer-events-none;
+    top: -6%;
+    height: 112%;
   }
 
-  .edu-reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  .edu-scene img {
+    @apply h-full w-full object-cover;
+    opacity: 0.55;
+    will-change: transform;
   }
 
-  .edu-reveal:nth-child(1) { transition-delay: 0.1s; }
-  .edu-reveal:nth-child(2) { transition-delay: 0.25s; }
+  .edu-shade {
+    @apply absolute inset-0 pointer-events-none;
+    background: linear-gradient(to bottom, #0A0A0A 0%, rgba(10, 10, 10, 0.45) 32%, rgba(10, 10, 10, 0.45) 68%, #0A0A0A 100%);
+  }
 
-  .edu-reveal.animated {
-    opacity: 1;
-    transform: translateY(0);
+  /* Cards ride on the shared .manga-panel plate (bg, border, hard
+     offset shadow); this only adds sizing, padding, and a hover that
+     grows the offset shadow instead of a transform, so it never
+     fights the GSAP reveal transform. */
+  .edu-panel {
+    @apply h-full p-7;
+    transition: box-shadow 0.3s ease-out;
+  }
+
+  .edu-panel:hover {
+    box-shadow: 10px 10px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .edu-status {
+    @apply inline-block mt-4 border border-white/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-primary;
   }
 
   .contact-card {

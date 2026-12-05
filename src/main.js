@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initContactForm();
   revealHeroItems();
   initHero();
+  initEducation();
 });
 
 function isLocal() {
@@ -83,7 +84,7 @@ function initScrollspy() {
 }
 
 function initScrollReveal() {
-  const elements = document.querySelectorAll(".anim-on-scroll, .edu-reveal, .section-head");
+  const elements = document.querySelectorAll(".anim-on-scroll, .section-head");
   if (!elements.length) return;
 
   const observer = new IntersectionObserver(
@@ -530,4 +531,52 @@ function revealHeroItems() {
   requestAnimationFrame(() => {
     items.forEach((item) => item.classList.add("visible"));
   });
+}
+
+/* === TIKET 06: EDUCATION === */
+function initEducation() {
+  const section = document.getElementById("education");
+  if (!section || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
+
+  const mm = gsap.matchMedia();
+
+  mm.add(
+    { reduceMotion: "(prefers-reduced-motion: reduce)" },
+    (context) => {
+      if (context.conditions.reduceMotion) return;
+
+      // Slow drift on the library scene while the chapter scrolls past.
+      // The picture is oversized in CSS, so ±3% never exposes an edge.
+      gsap.fromTo(
+        section.querySelector(".edu-scene"),
+        { yPercent: -3 },
+        {
+          yPercent: 3,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        }
+      );
+
+      // Headline first, then the two panels rise in like manga frames.
+      // GSAP owns this section's reveal now — the old .edu-reveal /
+      // .anim-on-scroll classes are gone from the markup on purpose.
+      gsap.from(section.querySelectorAll(".edu-head, .edu-panel"), {
+        y: 36,
+        autoAlpha: 0,
+        duration: 0.7,
+        ease: "power2.out",
+        stagger: 0.15,
+        scrollTrigger: {
+          trigger: section,
+          start: "top 72%",
+          once: true,
+        },
+      });
+    }
+  );
 }
