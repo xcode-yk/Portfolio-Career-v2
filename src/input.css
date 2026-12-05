@@ -386,6 +386,14 @@
     opacity: 0.5;
   }
 
+  /* In the overlap zone the incoming scene fades in from transparent,
+     so the two scenes crossfade instead of one covering the other. */
+  .seam-fade-top img,
+  .seam-fade-top .scene-video {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 13%);
+    mask-image: linear-gradient(to bottom, transparent, #000 13%);
+  }
+
   /* Living scenes: each chapter's still is the base; its video loop
      fades in over the still only while the section is on screen
      (initSceneVideos). --scene-opacity matches the still's own
