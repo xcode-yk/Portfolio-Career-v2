@@ -4,9 +4,9 @@
 
 **Blocked by:** 02 (About), 03 (Skills), 04 (Experience), 05 (Education), 06 (Contact)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Di setiap batas chapter, video di kedua sisi batas tetap hidup saat batas berada di layar
-- [ ] Tidak ada batas chapter yang berakhir/berawal dari hitam pekat solid
-- [ ] Perilaku konsisten di kelima jahitan: Hero→About, About→Skills, Skills→Experience, Experience→Education, Education→Contact
-- [ ] Mode reduced-motion tetap menampilkan gambar diam di semua chapter
+- [x] Di setiap batas chapter, video di kedua sisi batas tetap hidup saat batas berada di layar
+- [x] Tidak ada batas chapter yang berakhir/berawal dari hitam pekat solid
+- [x] Perilaku konsisten di kelima jahitan: Hero→About, About→Skills, Skills→Experience, Experience→Education, Education→Contact
+- [x] Mode reduced-motion tetap menampilkan gambar diam di semua chapter

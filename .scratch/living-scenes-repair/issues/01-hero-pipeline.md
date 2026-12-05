@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Saat video hero tersedia, tidak ada unduhan untuk keempat pelat tinta (terverifikasi dari daftar file yang dimuat)
-- [ ] Saat video hero gagal/tidak ada, pelat tinta tetap tampil seperti sebelumnya
-- [ ] Desktop memuat video tingkat tajam; HP (atau mode hemat data) memuat tingkat ringan
-- [ ] Poster hero tampil tanpa lubang hitam kosong selama video dimuat
-- [ ] Judul, tagline, tombol, dan scroll cue hero tidak berubah
+- [x] Saat video hero tersedia, tidak ada unduhan untuk keempat pelat tinta (terverifikasi dari daftar file yang dimuat)
+- [x] Saat video hero gagal/tidak ada, pelat tinta tetap tampil seperti sebelumnya
+- [x] Desktop memuat video tingkat tajam; HP (atau mode hemat data) memuat tingkat ringan
+- [x] Poster hero tampil tanpa lubang hitam kosong selama video dimuat
+- [x] Judul, tagline, tombol, dan scroll cue hero tidak berubah

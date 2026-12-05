@@ -4,9 +4,9 @@
 
 **Blocked by:** 01 (Hero — pipeline perbaikan lengkap)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Contact tidak mengunduh gambar yang sama dua kali; video mulai diunduh ±800px sebelum footer masuk layar
-- [ ] Desktop mendapat video tajam, HP mendapat video ringan
-- [ ] Panel kontak, kartu WhatsApp/Email, dan form tetap berfungsi seperti sebelumnya
-- [ ] Shade keterbacaan di atas scene tetap menjaga teks terbaca
+- [x] Contact tidak mengunduh gambar yang sama dua kali; video mulai diunduh ±800px sebelum footer masuk layar
+- [x] Desktop mendapat video tajam, HP mendapat video ringan
+- [x] Panel kontak, kartu WhatsApp/Email, dan form tetap berfungsi seperti sebelumnya
+- [x] Shade keterbacaan di atas scene tetap menjaga teks terbaca

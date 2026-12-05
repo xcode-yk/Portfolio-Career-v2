@@ -4,9 +4,9 @@
 
 **Blocked by:** 01 (Hero — pipeline perbaikan lengkap)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Education tidak mengunduh gambar yang sama dua kali; video mulai diunduh ±800px sebelum section masuk layar
-- [ ] Desktop mendapat video tajam, HP mendapat video ringan
-- [ ] Ujung atas dan bawah scene tidak lagi berakhir di hitam pekat solid
-- [ ] Kedua kartu Education & Certifications tidak berubah isi maupun tampilannya
+- [x] Education tidak mengunduh gambar yang sama dua kali; video mulai diunduh ±800px sebelum section masuk layar
+- [x] Desktop mendapat video tajam, HP mendapat video ringan
+- [x] Ujung atas dan bawah scene tidak lagi berakhir di hitam pekat solid
+- [x] Kedua kartu Education & Certifications tidak berubah isi maupun tampilannya

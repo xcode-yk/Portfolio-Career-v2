@@ -4,10 +4,10 @@
 
 **Blocked by:** 01 (Hero — pipeline perbaikan lengkap)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] About tidak mengunduh gambar yang sama dua kali; video mulai diunduh ±800px sebelum section masuk layar
-- [ ] Desktop mendapat video tajam, HP mendapat video ringan
-- [ ] Section tidak pernah tampil sebagai lubang hitam kosong saat dimuat
-- [ ] Shade tepi About dilembutkan; batas About→Skills tidak lagi memotong ke hitam pekat
-- [ ] Tiga panel cerita About tidak berubah isi maupun tampilannya
+- [x] About tidak mengunduh gambar yang sama dua kali; video mulai diunduh ±800px sebelum section masuk layar
+- [x] Desktop mendapat video tajam, HP mendapat video ringan
+- [x] Section tidak pernah tampil sebagai lubang hitam kosong saat dimuat
+- [x] Shade tepi About dilembutkan; batas About→Skills tidak lagi memotong ke hitam pekat
+- [x] Tiga panel cerita About tidak berubah isi maupun tampilannya

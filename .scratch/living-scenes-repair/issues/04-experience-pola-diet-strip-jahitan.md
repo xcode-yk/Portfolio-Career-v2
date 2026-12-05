@@ -4,10 +4,10 @@
 
 **Blocked by:** 01 (Hero — pipeline perbaikan lengkap)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Latar Experience tidak mengunduh dobel; video dua tingkat dipilih otomatis
-- [ ] Tiga strip gambar panel (kota, jembatan, ladang) terkompres jauh lebih kecil tanpa penurunan tampang yang terlihat
-- [ ] Garis rute perjalanan dan animasi pengisiannya tetap bekerja
-- [ ] Batas Experience→Education tidak memotong ke hitam pekat
-- [ ] Isi timeline Experience tidak berubah
+- [x] Latar Experience tidak mengunduh dobel; video dua tingkat dipilih otomatis
+- [x] Tiga strip gambar panel (kota, jembatan, ladang) terkompres jauh lebih kecil tanpa penurunan tampang yang terlihat
+- [x] Garis rute perjalanan dan animasi pengisiannya tetap bekerja
+- [x] Batas Experience→Education tidak memotong ke hitam pekat
+- [x] Isi timeline Experience tidak berubah

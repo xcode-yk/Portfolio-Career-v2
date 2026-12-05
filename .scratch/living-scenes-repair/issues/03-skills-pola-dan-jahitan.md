@@ -4,10 +4,10 @@
 
 **Blocked by:** 01 (Hero — pipeline perbaikan lengkap)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Skills tidak mengunduh gambar yang sama dua kali; video mulai diunduh ±800px sebelum section masuk layar
-- [ ] Desktop mendapat video tajam, HP mendapat video ringan
-- [ ] Lapisan screentone Skills tetap tampil di atas scene seperti sebelumnya
-- [ ] Batas Skills→Experience tidak memotong ke hitam pekat
-- [ ] Isi dan tampilan ketiga panel skill tidak berubah
+- [x] Skills tidak mengunduh gambar yang sama dua kali; video mulai diunduh ±800px sebelum section masuk layar
+- [x] Desktop mendapat video tajam, HP mendapat video ringan
+- [x] Lapisan screentone Skills tetap tampil di atas scene seperti sebelumnya
+- [x] Batas Skills→Experience tidak memotong ke hitam pekat
+- [x] Isi dan tampilan ketiga panel skill tidak berubah
