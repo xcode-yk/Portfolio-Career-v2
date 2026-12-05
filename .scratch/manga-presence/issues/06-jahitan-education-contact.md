@@ -4,8 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Scene Contact menimpa ±12% ekor Education tanpa menutupi kartu
-- [ ] Pita siluet rumput pantai melintasi jahitan
-- [ ] Panel kontak dan form tetap berfungsi penuh
+- [x] Scene Contact menimpa ±12% ekor Education tanpa menutupi kartu
+- [x] Pita siluet rumput pantai melintasi jahitan
+- [x] Panel kontak dan form tetap berfungsi penuh
+
+**Audit note:** Jahitan live (a46d318). DEVIASI tercatat: border atas footer dihapus (garis potong lurus) — di luar teks tiket, menunggu vonis visual user.

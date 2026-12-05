@@ -4,9 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] SFX raksasa samar tampil di belakang judul chapter tanpa mengganggu keterbacaan judul
-- [ ] Pemisah garis kuas tampil antar section menggantikan garis lurus
-- [ ] Zona screentone bertingkat tampil sebagai tekstur, bukan pola norak
-- [ ] Zona larangan bersih: form, paragraf, dan video bebas dekorasi tumpang tindih
+- [x] SFX raksasa samar tampil di belakang judul chapter tanpa mengganggu keterbacaan judul
+- [x] Pemisah garis kuas tampil antar section menggantikan garis lurus
+- [x] Zona screentone bertingkat tampil sebagai tekstur, bukan pola norak
+- [x] Zona larangan bersih: form, paragraf, dan video bebas dekorasi tumpang tindih
+
+**Audit note:** Dekorasi live (bbe66dd) + review fixes (246b1ac, f4048b2): screentone pindah ke background scene (tidak di atas video), brush bar di semua kepala chapter.

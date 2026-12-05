@@ -4,8 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Scene Skills menimpa ±12% ekor About tanpa menutupi panel cerita
-- [ ] Pita siluet pucuk pinus melintasi jahitan
-- [ ] Cipratan tinta di sekitar jahitan, tidak menutupi teks
+- [x] Scene Skills menimpa ±12% ekor About tanpa menutupi panel cerita
+- [x] Pita siluet pucuk pinus melintasi jahitan
+- [x] Cipratan tinta di sekitar jahitan, tidak menutupi teks
+
+**Audit note:** Jahitan live (7989562) + overlap -12vh (246b1ac).

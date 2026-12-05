@@ -4,9 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Balon teks tampil di pembuka chapter About, Skills, Experience, Education
-- [ ] Baris ketersediaan di Contact tampil dalam balon teks
-- [ ] Isi teks balon sama persis dengan teks sebelumnya (profesional, tidak diubah)
-- [ ] Balon tetap rapi di HP (tidak meluber, ekor tetap menunjuk wajar)
+- [x] Balon teks tampil di pembuka chapter About, Skills, Experience, Education
+- [x] Baris ketersediaan di Contact tampil dalam balon teks
+- [x] Isi teks balon sama persis dengan teks sebelumnya (profesional, tidak diubah)
+- [x] Balon tetap rapi di HP (tidak meluber, ekor tetap menunjuk wajar)
+
+**Audit note:** Balon live (279cfaa) + fix layout flex Skills (246b1ac).

@@ -4,9 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Scene About tumpang tindih ±12% ke ekor Hero tanpa menutupi konten Hero
-- [ ] Pita siluet atap kota melintasi jahitan dan bergerak wajar mengikuti scroll
-- [ ] Cipratan tinta dekoratif di sekitar jahitan, tidak menutupi teks
-- [ ] Judul Hero dan panel About tetap terbaca penuh
+- [x] Scene About tumpang tindih ±12% ke ekor Hero tanpa menutupi konten Hero
+- [x] Pita siluet atap kota melintasi jahitan dan bergerak wajar mengikuti scroll
+- [x] Cipratan tinta dekoratif di sekitar jahitan, tidak menutupi teks
+- [x] Judul Hero dan panel About tetap terbaca penuh
+
+**Audit note:** Jahitan live (74e866a); overlap diseragamkan ke -12vh di review fix (246b1ac). About punya masker crossfade bawaannya sendiri.

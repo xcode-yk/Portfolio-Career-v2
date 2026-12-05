@@ -4,9 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Border panel 3px dan bayangan halftone tampil di semua section
-- [ ] Kemiringan bergantian tampil tanpa merusak animasi reveal (tidak ada lompatan transform)
-- [ ] Nomor koma berkelanjutan benar urutannya dari About sampai Contact
-- [ ] Hover/sentuh card yang lama (bayangan membesar) tetap bekerja di atas gaya baru
+- [x] Border panel 3px dan bayangan halftone tampil di semua section
+- [x] Kemiringan bergantian tampil tanpa merusak animasi reveal (tidak ada lompatan transform)
+- [x] Nomor koma berkelanjutan benar urutannya dari About sampai Contact
+- [x] Hover/sentuh card yang lama (bayangan membesar) tetap bekerja di atas gaya baru
+
+**Audit note:** Paket card live (75a3dd0) + review fixes (246b1ac, f4048b2): hover lama kembali, garis fokus via frame (termasuk Skills), tilt deterministik bergantian.

@@ -4,11 +4,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Desktop: Experience ter-pin dan menyapu horizontal ketiga pemberhentian secara berurutan
-- [ ] Pemberhentian aktif terang penuh; dua lainnya redup 55% dan berskala 0,96
-- [ ] Rute horizontal terisi mengikuti kemajuan sapuan; simpul pemberhentian aktif menyala
-- [ ] Video latar bergeser ±4% berlawanan arah sapuan selama pin
-- [ ] HP (<1024px): tidak ada pin; tampilan dan animasi vertikal seperti sekarang
-- [ ] prefers-reduced-motion: tidak ada pin; semua pemberhentian tampil statis terbaca
+- [x] Desktop: Experience ter-pin dan menyapu horizontal ketiga pemberhentian secara berurutan
+- [x] Pemberhentian aktif terang penuh; dua lainnya redup 55% dan berskala 0,96
+- [x] Rute horizontal terisi mengikuti kemajuan sapuan; simpul pemberhentian aktif menyala
+- [x] Video latar bergeser ±4% berlawanan arah sapuan selama pin
+- [x] HP (<1024px): tidak ada pin; tampilan dan animasi vertikal seperti sekarang
+- [x] prefers-reduced-motion: tidak ada pin; semua pemberhentian tampil statis terbaca
+
+**Audit note:** Pin panning live (6757eef) + review fixes (246b1ac): drift responsif ±4% + overscan horizontal.

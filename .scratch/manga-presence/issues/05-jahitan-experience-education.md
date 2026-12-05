@@ -4,8 +4,10 @@
 
 **Blocked by:** 01 (Experience pin panning)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Scene Education menimpa ±12% ekor Experience tanpa menutupi panel perjalanan
-- [ ] Pita siluet garis ombak melintasi jahitan
-- [ ] Jahitan tetap utuh saat pin Experience berakhir
+- [x] Scene Education menimpa ±12% ekor Experience tanpa menutupi panel perjalanan
+- [x] Pita siluet garis ombak melintasi jahitan
+- [x] Jahitan tetap utuh saat pin Experience berakhir
+
+**Audit note:** Jahitan live (1d8722f) + overlap -12vh (246b1ac).

@@ -4,8 +4,10 @@
 
 **Blocked by:** 01 (Experience pin panning)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Scene Experience menimpa ±12% ekor Skills tanpa menutupi panel skill
-- [ ] Pita siluet punggungan batu melintasi jahitan
-- [ ] Jahitan tetap utuh saat pin Experience mulai dan berakhir
+- [x] Scene Experience menimpa ±12% ekor Skills tanpa menutupi panel skill
+- [x] Pita siluet punggungan batu melintasi jahitan
+- [x] Jahitan tetap utuh saat pin Experience mulai dan berakhir
+
+**Audit note:** Jahitan live (b40b72f) + overlap -12vh (246b1ac).
