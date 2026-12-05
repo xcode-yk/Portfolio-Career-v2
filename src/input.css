@@ -321,15 +321,48 @@
 
   .nav-link {
     @apply relative text-text-secondary px-3 py-2 text-sm font-medium transition-colors duration-200 ease-out;
-    @apply hover:text-accent;
   }
 
   .nav-link::after {
     @apply content-[''] absolute left-3 right-3 bottom-0 h-0.5 bg-accent rounded-full scale-x-0 origin-left transition-transform duration-300 ease-out;
   }
 
-  .nav-link:hover::after {
-    @apply scale-x-100;
+  /* Brush-stroke hover: one swift swash sweeps across the word, the
+     way a brush crosses out text — thin tip, thick middle, tapered
+     tail, slight arc, overshoot past both ends, dry-bristle streaks.
+     The word flips to black so it stays readable on the white ink. */
+  .nav-brush {
+    @apply absolute pointer-events-none;
+    left: -6%;
+    top: 50%;
+    width: 112%;
+    height: 1.35em;
+    transform: translateY(-50%) rotate(-1.6deg);
+    fill: #fff;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.35s cubic-bezier(0.75, 0, 0.2, 1);
+  }
+
+  .nav-brush-bristle {
+    opacity: 0.5;
+  }
+
+  .nav-word {
+    @apply relative z-10 transition-colors duration-200;
+  }
+
+  .nav-link:hover .nav-brush {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .nav-link:hover .nav-word {
+    color: #0a0a0a;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-brush {
+      transition: none;
+    }
   }
 
   .nav-link.active {
