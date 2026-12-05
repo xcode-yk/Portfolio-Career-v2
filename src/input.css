@@ -363,6 +363,69 @@
     @apply hover:bg-accent-hover hover:border-accent-hover hover:shadow-[0_6px_24px_-4px_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
   }
 
+  /* Pen-scratch hover for navbar items: a rough hand-drawn ink stroke
+     draws itself under the label on hover (main stroke, then a thinner
+     second scratch), and lifts away when the cursor leaves. */
+  .nav-link,
+  .nav-logo {
+    @apply relative text-text-secondary transition-colors duration-300;
+  }
+
+  .nav-link:hover {
+    @apply text-text-primary;
+  }
+
+  .nav-ink {
+    @apply absolute left-0 w-full pointer-events-none;
+    bottom: -0.45rem;
+    height: 0.55rem;
+    overflow: visible;
+  }
+
+  .nav-logo .nav-ink {
+    bottom: -0.35rem;
+  }
+
+  .nav-ink path {
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+  }
+
+  .nav-ink-main {
+    stroke-width: 3.2;
+    stroke-dasharray: 140;
+    stroke-dashoffset: 140;
+    transition: stroke-dashoffset 0.45s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+
+  .nav-ink-sub {
+    stroke-width: 1.6;
+    opacity: 0.75;
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    transition: stroke-dashoffset 0.45s cubic-bezier(0.6, 0, 0.3, 1) 0.09s;
+  }
+
+  .nav-link:hover .nav-ink-main,
+  .nav-logo:hover .nav-ink-main,
+  a:hover > .nav-logo .nav-ink-main {
+    stroke-dashoffset: 0;
+  }
+
+  .nav-link:hover .nav-ink-sub,
+  .nav-logo:hover .nav-ink-sub,
+  a:hover > .nav-logo .nav-ink-sub {
+    stroke-dashoffset: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-ink-main,
+    .nav-ink-sub {
+      transition: none;
+    }
+  }
+
   /* Shared shine sweep for the two filled buttons (identical gradient). */
   .btn-primary::after,
   .nav-btn::after {
