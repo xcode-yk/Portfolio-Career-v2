@@ -333,10 +333,10 @@
      The word flips to black so it stays readable on the white ink. */
   .nav-brush {
     @apply absolute pointer-events-none;
-    left: -6%;
+    left: -7.5%;
     top: 50%;
-    width: 112%;
-    height: 1.35em;
+    width: 115%;
+    height: 1.6em;
     transform: translateY(-50%) rotate(-1.6deg);
     fill: #fff;
     clip-path: inset(0 100% 0 0);
