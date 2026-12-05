@@ -531,3 +531,84 @@ function revealHeroItems() {
     items.forEach((item) => item.classList.add("visible"));
   });
 }
+/* === TIKET 05: EXPERIENCE === */
+document.addEventListener("DOMContentLoaded", initExperienceJourney);
+
+function initExperienceJourney() {
+  const section = document.getElementById("experience");
+  if (!section) return;
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Chapter head rises in once.
+  gsap.from(section.querySelector(".exp-head"), {
+    opacity: 0,
+    y: 24,
+    duration: 0.7,
+    ease: "power3.out",
+    scrollTrigger: { trigger: section, start: "top 75%" },
+  });
+
+  // One builder for every panel entrance; only the travel distance and
+  // the node pop differ between desktop (from the side of the road the
+  // panel sits on) and mobile (rise only, no horizontal overflow).
+  function buildPanelTimeline(panel, { x = 0, y = 24, withNode = false } = {}) {
+    const stop = panel.closest(".exp-stop");
+    const node = withNode && stop ? stop.querySelector(".exp-node") : null;
+    const items = panel.querySelectorAll("li");
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: panel,
+        start: "top 86%",
+        toggleActions: "play none none reverse",
+      },
+    });
+    tl.from(panel, { opacity: 0, x, y, duration: 0.7, ease: "power3.out" });
+    if (node) {
+      tl.from(node, { scale: 0, duration: 0.35, ease: "back.out(2.5)" }, "-=0.45");
+    }
+    if (items.length) {
+      tl.from(
+        items,
+        { opacity: 0, x: 14, duration: 0.4, stagger: 0.07, ease: "power2.out" },
+        "-=0.3"
+      );
+    }
+  }
+
+  const mm = gsap.matchMedia();
+  section.querySelectorAll(".exp-panel").forEach((panel) => {
+    const stop = panel.closest(".exp-stop");
+    const fromRight = stop && stop.classList.contains("exp-stop--right");
+    mm.add("(min-width: 768px)", () =>
+      buildPanelTimeline(panel, { x: fromRight ? 48 : -48, withNode: true })
+    );
+    mm.add("(max-width: 767px)", () => buildPanelTimeline(panel, { y: 28 }));
+  });
+
+  // The dashed route draws itself as the reader travels the chapter.
+  const journey = section.querySelector(".exp-journey");
+  const fill = section.querySelector(".exp-route-fill");
+  if (journey && fill) {
+    gsap.fromTo(
+      fill,
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: journey,
+          start: "top 70%",
+          end: "bottom 55%",
+          scrub: 0.4,
+        },
+      }
+    );
+  }
+
+  ScrollTrigger.refresh();
+}
