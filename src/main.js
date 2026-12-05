@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initHero();
   initAbout();
   initEducation();
-  initSakuga();
 });
 
 function isLocal() {
@@ -741,18 +740,21 @@ function initExperienceJourney() {
 }
 
 /* === SAKUGA VFX === */
-// Hero sakuga-buttons are not anchors: their click scrolls to the
-// target section through Lenis, like the nav links do.
-function initSakuga() {
-  document.querySelectorAll("sakuga-button[data-target]").forEach((el) => {
-    el.addEventListener("click", () => {
-      const target = document.querySelector(el.getAttribute("data-target"));
-      if (!target) return;
-      if (window.__lenis) {
-        window.__lenis.scrollTo(target, { offset: -72, duration: 1.4 });
-      } else {
-        target.scrollIntoView({ behavior: "smooth" });
-      }
-    });
+// Hero sakuga-buttons are not anchors: a delegated document click
+// (registered on its own listener, independent of the main init
+// chain) scrolls to the target section through Lenis, like the nav
+// links do. Clicks inside the component's shadow root retarget to
+// the host element, so closest() finds the button.
+document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest("sakuga-button[data-target]");
+    if (!el) return;
+    const target = document.querySelector(el.getAttribute("data-target"));
+    if (!target) return;
+    if (window.__lenis) {
+      window.__lenis.scrollTo(target, { offset: -72, duration: 1.4 });
+    } else {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
   });
-}
+});
