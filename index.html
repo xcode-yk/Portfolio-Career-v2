@@ -91,12 +91,63 @@
         </section>
 
         <!-- About Section -->
-        <section id="about" class="py-20 scroll-mt-20">
-            <div class="container mx-auto px-6">
-                <div class="max-w-3xl mx-auto glass-card p-8 md:p-12 anim-on-scroll">
-                    <h2 class="text-3xl font-bold text-text-primary mb-6">About Me</h2>
-                    <p id="about-text" class="text-lg text-text-secondary leading-relaxed"
-                       data-text="Network Operation Engineer with more than four years of experience supporting ISP network operations, fiber optic maintenance, customer technical support, and field service activities. Skilled in diagnosing network incidents, performing preventive and corrective maintenance, and resolving customer connectivity issues while consistently meeting daily SLA targets."></p>
+        <section id="about" class="relative overflow-hidden py-24 scroll-mt-20">
+            <!-- Night road scene from the About board, behind the panels -->
+            <div class="about-scene" aria-hidden="true">
+                <img class="about-scene-img" src="./assets/about/about-road.webp" alt="" width="680" height="910" loading="lazy">
+                <div class="about-scene-shade"></div>
+            </div>
+            <div class="container relative z-10 mx-auto px-6">
+                <div class="mx-auto max-w-5xl">
+                    <div class="about-head mb-12">
+                        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-text-secondary">Chapter 01</p>
+                        <h2 class="font-display text-5xl uppercase tracking-wide text-text-primary md:text-6xl">About</h2>
+                    </div>
+                    <div class="flex flex-col gap-8 md:gap-10">
+                        <article class="manga-panel about-panel p-7 md:w-[76%] md:p-9">
+                            <div class="mb-4 flex items-start justify-between gap-4">
+                                <span class="font-display text-4xl text-text-primary md:text-5xl">2021</span>
+                                <span class="border border-white/40 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-text-secondary">Panel 01</span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-text-primary">Network Engineer</h3>
+                            <p class="mt-0.5 font-medium text-text-primary/80">PT BOOMBAS CARLO MEDIANET</p>
+                            <p class="mt-0.5 text-sm text-text-secondary">Feb 2021 – Jan 2024</p>
+                            <p class="mt-4 leading-relaxed text-text-secondary">
+                                The start. Four to eight tickets a day at a local ISP: installing and activating
+                                customer services, maintaining wireless and fiber optic infrastructure, and
+                                realigning access point antennas on towers.
+                            </p>
+                        </article>
+                        <article class="manga-panel about-panel p-7 md:w-[76%] md:self-end md:p-9">
+                            <div class="mb-4 flex items-start justify-between gap-4">
+                                <span class="font-display text-4xl text-text-primary md:text-5xl">2024</span>
+                                <span class="border border-white/40 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-text-secondary">Panel 02</span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-text-primary">Housekeeping Public Area</h3>
+                            <p class="mt-0.5 font-medium text-text-primary/80">Griya Persada Convention Hotel &amp; Resort</p>
+                            <p class="mt-0.5 text-sm text-text-secondary">Jul 2024 – Mar 2025</p>
+                            <p class="mt-4 leading-relaxed text-text-secondary">
+                                A detour away from networks. Keeping public areas clean through the high season,
+                                answering guest requests, and coordinating with other departments. Different work,
+                                the same discipline: respond fast, and keep everything running.
+                            </p>
+                        </article>
+                        <article class="manga-panel about-panel p-7 md:w-[76%] md:p-9">
+                            <div class="mb-4 flex items-start justify-between gap-4">
+                                <span class="font-display text-4xl text-text-primary md:text-5xl">2025</span>
+                                <span class="border border-white/40 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-text-secondary">Panel 03</span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-text-primary">Network Operation Engineer</h3>
+                            <p class="mt-0.5 font-medium text-text-primary/80">PT Supra Primatama Nusantara (Biznet)</p>
+                            <p class="mt-0.5 text-sm text-text-secondary">Mar 2025 – Present</p>
+                            <p class="mt-4 leading-relaxed text-text-secondary">
+                                Back on the network. Three to seven maintenance tickets a day, closed against SLA.
+                                Preventive maintenance on fiber distribution points (ODP), faults diagnosed with
+                                ping and tracert, and damaged drop cables, connectors, and ONTs replaced.
+                                The story is still being written.
+                            </p>
+                        </article>
+                    </div>
                 </div>
             </div>
         </section>
