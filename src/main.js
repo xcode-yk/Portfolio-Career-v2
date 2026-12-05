@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initHero();
   initAbout();
   initEducation();
+  initSakuga();
 });
 
 function isLocal() {
@@ -280,11 +281,15 @@ function initContactForm() {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (sending) return;
-    const btn = form.querySelector('button[type="submit"]');
-    const original = btn.textContent;
+    const btn = form.querySelector("#cf-submit");
 
     const data = new FormData(form);
     const payload = Object.fromEntries(data.entries());
+
+    if (!(payload.name || "").trim()) {
+      showStatus("Please fill in your name.", false);
+      return;
+    }
 
     const email = (payload.email || "").trim().toLowerCase();
     if (!email.endsWith("@gmail.com")) {
@@ -297,7 +302,6 @@ function initContactForm() {
 
     sending = true;
     btn.disabled = true;
-    btn.textContent = "Sending...";
     status.textContent = "";
     status.classList.add("hidden");
 
@@ -316,6 +320,7 @@ function initContactForm() {
 
       if (delivered) {
         form.reset();
+        if (typeof btn.done === "function") btn.done();
         showStatus("Message sent successfully. I'll get back to you soon.", true);
       } else {
         if (result && result.message) {
@@ -334,7 +339,6 @@ function initContactForm() {
     } finally {
       sending = false;
       btn.disabled = false;
-      btn.textContent = original;
     }
   });
 }
@@ -734,4 +738,21 @@ function initExperienceJourney() {
   }
 
   ScrollTrigger.refresh();
+}
+
+/* === SAKUGA VFX === */
+// Hero sakuga-buttons are not anchors: their click scrolls to the
+// target section through Lenis, like the nav links do.
+function initSakuga() {
+  document.querySelectorAll("sakuga-button[data-target]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const target = document.querySelector(el.getAttribute("data-target"));
+      if (!target) return;
+      if (window.__lenis) {
+        window.__lenis.scrollTo(target, { offset: -72, duration: 1.4 });
+      } else {
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  });
 }
