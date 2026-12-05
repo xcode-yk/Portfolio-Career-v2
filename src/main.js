@@ -8,7 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (isLocal()) initElementPicker();
   initTypewriter();
   initContactForm();
-  initHeroEntrance();
+  revealHeroItems();
+  initHero();
 });
 
 function isLocal() {
@@ -220,8 +221,8 @@ function initElementPicker() {
     width: "44px",
     height: "44px",
     borderRadius: "50%",
-    background: "#993A14",
-    color: "#fff",
+    background: "#F5F5F0",
+    color: "#111111",
     fontSize: "18px",
     border: "none",
     cursor: "pointer",
@@ -237,7 +238,7 @@ function initElementPicker() {
 
   const styleEl = document.createElement("style");
   styleEl.textContent =
-    ".pick-hover{outline:2px solid #993A14!important;outline-offset:2px!important;}";
+    ".pick-hover{outline:2px solid #FFFFFF!important;outline-offset:2px!important;}";
   document.head.appendChild(styleEl);
 
   function cssPath(e) {
@@ -278,7 +279,7 @@ function initElementPicker() {
     navigator.clipboard.writeText(sel + "\n" + txt).catch(() => {});
     alert(msg);
     picking = false;
-    btn.style.background = "#993A14";
+    btn.style.background = "#F5F5F0";
     document.removeEventListener("mouseover", onHover, true);
     document.removeEventListener("click", onClick, true);
     if (current) current.classList.remove("pick-hover");
@@ -287,7 +288,7 @@ function initElementPicker() {
   btn.addEventListener("click", () => {
     if (picking) return;
     picking = true;
-    btn.style.background = "#C44D2B";
+    btn.style.background = "#A3A3AB";
     document.addEventListener("mouseover", onHover, true);
     document.addEventListener("click", onClick, true);
   });
@@ -346,7 +347,181 @@ function initContactForm() {
   });
 }
 
-function initHeroEntrance() {
+function initHeroVideo() {
+  const hero = document.getElementById("hero");
+  const video = document.getElementById("hero-video");
+  if (!hero || !video) return;
+
+  // The loop file is produced later by the user (Google Flow). Only wire
+  // it up when it actually exists, so the poster shows without errors.
+  fetch("./assets/video/hero-loop.webm", { method: "HEAD" })
+    .then((res) => {
+      if (!res.ok) return;
+      video.src = "./assets/video/hero-loop.webm";
+      video.addEventListener(
+        "canplay",
+        () => {
+          hero.classList.add("has-video");
+          video.play().catch(() => {});
+        },
+        { once: true }
+      );
+      video.load();
+    })
+    .catch(() => {});
+}
+
+function initHero() {
+  initHeroVideo();
+
+  const hero = document.getElementById("hero");
+  if (!hero || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
+
+  window.addEventListener("load", () => ScrollTrigger.refresh());
+
+  const mm = gsap.matchMedia();
+
+  // Scroll parallax: back layers drift least, front layers most. Lighter
+  // on mobile; fully off when the user prefers reduced motion.
+  mm.add(
+    {
+      isDesktop: "(min-width: 768px)",
+      isMobile: "(max-width: 767px)",
+      reduceMotion: "(prefers-reduced-motion: reduce)",
+    },
+    (context) => {
+      const { isDesktop, reduceMotion } = context.conditions;
+      if (reduceMotion) return;
+
+      const depth = isDesktop ? 1 : 0.45;
+
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.6,
+        },
+      });
+
+      tl.to(".hero-layer--video", { yPercent: 4 * depth }, 0)
+        .to(".hero-layer--sky", { yPercent: 5 * depth }, 0)
+        .to(".hero-layer--mountain", { yPercent: 9 * depth }, 0)
+        .to(".hero-layer--town", { yPercent: 14 * depth }, 0)
+        .to(".hero-layer--front", { yPercent: 18 * depth }, 0)
+        .to(".hero-character", { yPercent: 20 * depth }, 0)
+        .to(".hero-content", { yPercent: -10 * depth, autoAlpha: 0 }, 0)
+        .to(".hero-scroll-chevron", { y: 6 }, 0);
+    }
+  );
+
+  // Pointer control of the scene: tilt + per-layer drift, driven by the
+  // mouse on desktop and by touch drags on mobile — same motion language,
+  // two inputs. It animates x / rotation only, never the scroll
+  // timeline's yPercent, so the two systems never fight.
+  function buildPointerControl() {
+    const scene = hero.querySelector(".hero-scene");
+    if (!scene) return null;
+
+    gsap.set(scene, { transformPerspective: 1200 });
+
+    const rotateXTo = gsap.quickTo(scene, "rotationX", { duration: 0.7, ease: "power3" });
+    const rotateYTo = gsap.quickTo(scene, "rotationY", { duration: 0.7, ease: "power3" });
+    const drift = [
+      { to: gsap.quickTo(".hero-layer--sky", "x", { duration: 0.9, ease: "power3" }), factor: -12 },
+      { to: gsap.quickTo(".hero-layer--mountain", "x", { duration: 0.9, ease: "power3" }), factor: -22 },
+      { to: gsap.quickTo(".hero-layer--town", "x", { duration: 0.9, ease: "power3" }), factor: -34 },
+      { to: gsap.quickTo(".hero-layer--front", "x", { duration: 0.9, ease: "power3" }), factor: -44 },
+      { to: gsap.quickTo(".hero-character", "x", { duration: 0.9, ease: "power3" }), factor: 20 },
+    ];
+
+    return {
+      move(nx, ny) {
+        rotateYTo(nx * 5);
+        rotateXTo(-ny * 5);
+        drift.forEach(({ to, factor }) => to(nx * factor));
+      },
+      reset() {
+        rotateXTo(0);
+        rotateYTo(0);
+        drift.forEach(({ to }) => to(0));
+      },
+    };
+  }
+
+  // Mouse: tilt + drift + the cursor glow (halftone near the pointer).
+  mm.add(
+    {
+      finePointer: "(hover: hover) and (pointer: fine)",
+      reduceMotion: "(prefers-reduced-motion: reduce)",
+    },
+    (context) => {
+      const { finePointer, reduceMotion } = context.conditions;
+      if (!finePointer || reduceMotion) return;
+
+      const control = buildPointerControl();
+      const glow = hero.querySelector(".hero-glow");
+      if (!control || !glow) return;
+
+      const glowXTo = gsap.quickTo(glow, "--mx", { duration: 0.5, ease: "power3" });
+      const glowYTo = gsap.quickTo(glow, "--my", { duration: 0.5, ease: "power3" });
+
+      function onMove(e) {
+        const rect = hero.getBoundingClientRect();
+        control.move(
+          (e.clientX - rect.left) / rect.width - 0.5,
+          (e.clientY - rect.top) / rect.height - 0.5
+        );
+        glowXTo(e.clientX - rect.left);
+        glowYTo(e.clientY - rect.top);
+      }
+
+      hero.addEventListener("mousemove", onMove);
+      hero.addEventListener("mouseleave", control.reset);
+
+      return () => {
+        hero.removeEventListener("mousemove", onMove);
+        hero.removeEventListener("mouseleave", control.reset);
+      };
+    }
+  );
+
+  // Touch: the same tilt + drift follows the visitor's drag instead.
+  mm.add(
+    {
+      coarsePointer: "(hover: none) and (pointer: coarse)",
+      reduceMotion: "(prefers-reduced-motion: reduce)",
+    },
+    (context) => {
+      const { coarsePointer, reduceMotion } = context.conditions;
+      if (!coarsePointer || reduceMotion) return;
+
+      const control = buildPointerControl();
+      if (!control) return;
+
+      function onTouch(e) {
+        const touch = e.touches[0];
+        if (!touch) return;
+        const rect = hero.getBoundingClientRect();
+        control.move(
+          (touch.clientX - rect.left) / rect.width - 0.5,
+          (touch.clientY - rect.top) / rect.height - 0.5
+        );
+      }
+
+      hero.addEventListener("touchmove", onTouch, { passive: true });
+      hero.addEventListener("touchend", control.reset);
+
+      return () => {
+        hero.removeEventListener("touchmove", onTouch);
+        hero.removeEventListener("touchend", control.reset);
+      };
+    }
+  );
+}
+
+function revealHeroItems() {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced) return;
 
