@@ -16,15 +16,16 @@
 
     <!-- Header & Navbar -->
     <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-colors duration-300 hover:bg-accent/10">
+        <canvas id="nav-scratch" aria-hidden="true"></canvas>
         <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
             <a href="#" class="flex items-center space-x-2.5">
-                <span class="nav-logo font-display text-2xl tracking-wide text-text-primary">RYAN<svg class="nav-ink" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path class="nav-ink-main" d="M3 9 C 28 4, 55 12, 82 6 C 95 3, 108 6, 117 5"/><path class="nav-ink-sub" d="M8 12 C 40 9, 80 13, 112 10"/></svg></span>
+                <span class="font-display text-2xl tracking-wide text-text-primary">RYAN</span>
             </a>
             <div class="hidden md:flex space-x-7 items-center text-sm font-medium">
-                <a href="#about" class="nav-link">About<svg class="nav-ink" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path class="nav-ink-main" d="M3 9 C 28 4, 55 12, 82 6 C 95 3, 108 6, 117 5"/><path class="nav-ink-sub" d="M8 12 C 40 9, 80 13, 112 10"/></svg></a>
-                <a href="#skills" class="nav-link">Skills<svg class="nav-ink" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path class="nav-ink-main" d="M3 9 C 28 4, 55 12, 82 6 C 95 3, 108 6, 117 5"/><path class="nav-ink-sub" d="M8 12 C 40 9, 80 13, 112 10"/></svg></a>
-                <a href="#experience" class="nav-link">Experience<svg class="nav-ink" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path class="nav-ink-main" d="M3 9 C 28 4, 55 12, 82 6 C 95 3, 108 6, 117 5"/><path class="nav-ink-sub" d="M8 12 C 40 9, 80 13, 112 10"/></svg></a>
-                <a href="#education" class="nav-link">Education<svg class="nav-ink" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path class="nav-ink-main" d="M3 9 C 28 4, 55 12, 82 6 C 95 3, 108 6, 117 5"/><path class="nav-ink-sub" d="M8 12 C 40 9, 80 13, 112 10"/></svg></a>
+                <a href="#about" class="nav-link text-text-secondary hover:text-text-primary transition">About</a>
+                <a href="#skills" class="nav-link text-text-secondary hover:text-text-primary transition">Skills</a>
+                <a href="#experience" class="nav-link text-text-secondary hover:text-text-primary transition">Experience</a>
+                <a href="#education" class="nav-link text-text-secondary hover:text-text-primary transition">Education</a>
                 <a href="#contact" class="nav-btn">Contact Me</a>
             </div>
             <button id="hamburger" type="button" aria-label="Toggle menu" class="md:hidden text-text-primary">

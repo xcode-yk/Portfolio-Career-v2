@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initHero();
   initAbout();
   initEducation();
+  initNavScratch();
 });
 
 function isLocal() {
@@ -734,4 +735,105 @@ function initExperienceJourney() {
   }
 
   ScrollTrigger.refresh();
+}
+
+/* === NAVBAR: PEN-SCRATCH === */
+// Moving the cursor across the navbar scratches rough ink strokes
+// along its path, like a pen dragged over the bar. Strokes fade out
+// on their own via a destination-out loop that only runs while ink
+// is on the canvas.
+function initNavScratch() {
+  const header = document.getElementById("navbar");
+  const canvas = document.getElementById("nav-scratch");
+  if (!header || !canvas) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function sizeCanvas() {
+    const w = header.clientWidth;
+    const h = header.clientHeight;
+    // Preserve existing ink across resizes by copying through a snapshot.
+    const snapshot = document.createElement("canvas");
+    snapshot.width = canvas.width;
+    snapshot.height = canvas.height;
+    snapshot.getContext("2d").drawImage(canvas, 0, 0);
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(snapshot, 0, 0, w, h);
+  }
+  sizeCanvas();
+  new ResizeObserver(sizeCanvas).observe(header);
+
+  let last = null;
+  let fading = false;
+
+  function fadeLoop() {
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.055)";
+    ctx.fillRect(0, 0, header.clientWidth, header.clientHeight);
+    ctx.restore();
+    // Stop once the ink is visually gone (a few dozen frames after
+    // the last stroke); a new stroke restarts the loop.
+    fadeFrames += 1;
+    if (fadeFrames < 90) {
+      requestAnimationFrame(fadeLoop);
+    } else {
+      ctx.clearRect(0, 0, header.clientWidth, header.clientHeight);
+      fading = false;
+    }
+  }
+
+  let fadeFrames = 0;
+
+  function startFade() {
+    fadeFrames = 0;
+    if (!fading) {
+      fading = true;
+      requestAnimationFrame(fadeLoop);
+    }
+  }
+
+  function scratch(x, y) {
+    if (last) {
+      const dx = x - last.x;
+      const dy = y - last.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 1.5) {
+        // Three jittered passes make one scratch: a core line plus two
+        // offset hair lines, the way a dry pen skips across paper.
+        for (let i = 0; i < 3; i += 1) {
+          const jx = (Math.random() - 0.5) * 3.2;
+          const jy = (Math.random() - 0.5) * 3.2;
+          ctx.beginPath();
+          ctx.moveTo(last.x + jx, last.y + jy);
+          ctx.lineTo(x + jx * 0.4, y + jy * 0.4);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.28 + Math.random() * 0.4})`;
+          ctx.lineWidth = i === 0 ? 1.6 + Math.random() * 1.1 : 0.7 + Math.random() * 0.6;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+        // Fast strokes throw the odd ink speck.
+        if (dist > 26 && Math.random() > 0.55) {
+          ctx.beginPath();
+          ctx.arc(x + (Math.random() - 0.5) * 14, y + (Math.random() - 0.5) * 10, 0.6 + Math.random() * 1.1, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+          ctx.fill();
+        }
+        startFade();
+      }
+    }
+    last = { x, y };
+  }
+
+  header.addEventListener("pointermove", (event) => {
+    const rect = canvas.getBoundingClientRect();
+    scratch(event.clientX - rect.left, event.clientY - rect.top);
+  });
+  header.addEventListener("pointerleave", () => {
+    last = null;
+  });
 }
