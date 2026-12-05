@@ -246,16 +246,27 @@
 
     </main>
 
-    <!-- Footer -->
-    <footer id="contact" class="py-16 bg-black border-t-2 border-white/80 text-white scroll-mt-20">
-        <div class="container mx-auto px-6 max-w-3xl text-center">
-            <div class="mb-10 section-head anim-on-scroll">
-                <p class="text-xs font-medium uppercase tracking-[0.25em] text-accent-light mb-3 reveal-item">Contact</p>
-                <h2 class="text-3xl md:text-4xl font-bold mb-3 reveal-item">Let's <span class="text-accent-light italic">Talk</span></h2>
-                <div class="w-16 h-0.5 bg-accent-light rounded-full mx-auto mt-4 reveal-item"></div>
-            </div>
-            <p class="text-white/60 mb-10">Available for new opportunities — feel free to reach out via WhatsApp or email.</p>
+    <!-- Footer / Final Chapter: Contact -->
+    <footer id="contact" class="relative overflow-hidden bg-black border-t-2 border-white/80 text-white scroll-mt-20">
+        <!-- Night-town scene: signal rings spread from one lit rooftop -->
+        <div class="contact-scene" aria-hidden="true">
+            <picture>
+                <source media="(max-width: 767px)" srcset="./assets/contact/contact-scene-portrait.webp">
+                <img src="./assets/contact/contact-scene.webp" alt="" loading="lazy">
+            </picture>
+            <div class="contact-scene-shade"></div>
+            <span class="contact-scene-jp">夜の町へ</span>
+        </div>
 
+        <div class="relative z-10 container mx-auto px-6 max-w-3xl py-16 text-center">
+            <div class="mb-10 section-head anim-on-scroll">
+                <p class="text-xs font-medium uppercase tracking-[0.25em] text-accent-light mb-3 reveal-item">Final Chapter</p>
+                <h2 class="font-display uppercase tracking-wide text-5xl md:text-6xl mb-4 reveal-item">Contact</h2>
+                <p class="text-white/70 reveal-item">Available for new opportunities. Reach me on WhatsApp or by email.</p>
+            </div>
+
+            <!-- Closing manga panel: contact cards + form -->
+            <div class="manga-panel p-6 sm:p-8 md:p-10 anim-on-scroll">
             <!-- Contact Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12 text-left">
                 <a href="https://wa.me/+6283836186053" target="_blank" rel="noopener" aria-label="WhatsApp"
@@ -307,8 +318,9 @@
                     <textarea id="cf-message" name="message" rows="4" required class="form-input resize-none" placeholder="Write your message..."></textarea>
                 </div>
                 <button type="submit" class="btn-primary w-full">Send Message</button>
-                <p id="cf-status" class="mt-3 text-sm text-center hidden"></p>
+                <p id="cf-status" class="mt-3 text-sm text-center hidden" role="status" aria-live="polite"></p>
             </form>
+            </div>
 
             <div class="border-t border-white/15 mt-12 pt-8">
                 <p class="text-white/60">Kab. Klaten, Jawa Tengah</p>
