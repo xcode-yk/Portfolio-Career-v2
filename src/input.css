@@ -980,3 +980,85 @@
     }
   }
 }
+
+/* === MANGA PRESENCE 07: CARD PACKAGE ===
+   The shared panel goes full manga: 3px ink border, a halftone
+   plate behind it instead of the flat shadow (the plate is tilted
+   a breath off-square, alternating per panel — the paste-up look —
+   without ever touching the panel's own transform, so GSAP reveals
+   stay safe), focus lines bursting from behind the top-left corner
+   on hover/touch, and a continuous koma number at the corner. */
+@layer utilities {
+  .manga-panel {
+    border-width: 3px;
+    box-shadow: none;
+  }
+
+  .manga-panel.manga-panel:hover,
+  .manga-panel.manga-panel.card-touch {
+    box-shadow: none;
+  }
+
+  .manga-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: translate(10px, 10px) rotate(var(--tilt, 0.6deg));
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1.3px, transparent 1.9px);
+    background-size: 9px 9px;
+    transition: transform 0.3s ease;
+  }
+
+  .manga-panel:hover::after,
+  .manga-panel.card-touch::after {
+    transform: translate(15px, 15px) rotate(var(--tilt, 0.6deg));
+  }
+
+  .manga-panel:nth-of-type(even) {
+    --tilt: -0.6deg;
+  }
+
+  .exp-stop--right .manga-panel::after {
+    transform: translate(-10px, 10px) rotate(var(--tilt, 0.6deg));
+  }
+
+  .exp-stop--right .manga-panel:hover::after,
+  .exp-stop--right .manga-panel.card-touch::after {
+    transform: translate(-15px, 15px) rotate(var(--tilt, 0.6deg));
+  }
+
+  .manga-panel:not(.skill-panel)::before {
+    content: "";
+    position: absolute;
+    top: -1.4rem;
+    left: -1.4rem;
+    width: 9rem;
+    height: 9rem;
+    z-index: -1;
+    pointer-events: none;
+    background: repeating-conic-gradient(from -90deg at 100% 100%, rgba(255, 255, 255, 0.55) 0deg 2deg, transparent 2deg 9deg);
+    -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0 55%, transparent 72%);
+    mask-image: radial-gradient(circle at 100% 100%, #000 0 55%, transparent 72%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .manga-panel:not(.skill-panel):hover::before,
+  .manga-panel:not(.skill-panel).card-touch::before {
+    opacity: 0.6;
+  }
+
+  .koma-num {
+    position: absolute;
+    bottom: 0.7rem;
+    right: 0.8rem;
+    z-index: 2;
+    writing-mode: vertical-rl;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    color: rgba(255, 255, 255, 0.5);
+    pointer-events: none;
+  }
+}
