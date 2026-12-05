@@ -4,9 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Garis kunci ganda tampil di dalam bingkai semua panel
-- [ ] Judul panel tampil sebagai kotak caption tanpa mengubah teksnya
-- [ ] Strip gambar Experience berlapis screentone seperti gambar panel
-- [ ] Animasi reveal, hover lama, dan garis fokus tetap bekerja
+- [x] Garis kunci ganda tampil di dalam bingkai semua panel
+- [x] Judul panel tampil sebagai kotak caption tanpa mengubah teksnya
+- [x] Strip gambar Experience berlapis screentone seperti gambar panel
+- [x] Animasi reveal, hover lama, dan garis fokus tetap bekerja
+
+**Audit note:** Live di staging (8acb227): garis kunci ganda via frame injeksi (termasuk kartu kontak), judul jadi kotak caption, strip Experience berlapis screentone bergradasi.

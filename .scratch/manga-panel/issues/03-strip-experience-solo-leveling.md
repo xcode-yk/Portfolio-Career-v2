@@ -6,6 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] Tiga gambar strip tergenerate dan terverifikasi isinya oleh agen
-- [ ] Preview dikirim ke user untuk vonis per gambar
+- [x] Tiga gambar strip tergenerate dan terverifikasi isinya oleh agen
+- [x] Preview dikirim ke user untuk vonis per gambar
 - [ ] Gambar yang di-acc terpasang menggantikan strip lama; yang ditolak tidak dipasang
+
+**Audit note:** Tiga strip tergenerate 2026-12-06 (Jeju pasca perang, aula Demon Castle, Red Gate beku) — menunggu acc user per gambar sebelum integrasi.
