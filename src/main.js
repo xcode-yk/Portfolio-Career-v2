@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initHero();
   initAbout();
   initEducation();
+  initImpactFx();
 });
 
 function isLocal() {
@@ -280,7 +281,8 @@ function initContactForm() {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (sending) return;
-    const btn = form.querySelector("#cf-submit");
+    const btn = form.querySelector('button[type="submit"]');
+    const original = btn.textContent;
 
     const data = new FormData(form);
     const payload = Object.fromEntries(data.entries());
@@ -301,6 +303,7 @@ function initContactForm() {
 
     sending = true;
     btn.disabled = true;
+    btn.textContent = "Sending...";
     status.textContent = "";
     status.classList.add("hidden");
 
@@ -319,7 +322,7 @@ function initContactForm() {
 
       if (delivered) {
         form.reset();
-        if (typeof btn.done === "function") btn.done();
+        if (window.__fxCheck) window.__fxCheck(btn);
         showStatus("Message sent successfully. I'll get back to you soon.", true);
       } else {
         if (result && result.message) {
@@ -338,6 +341,7 @@ function initContactForm() {
     } finally {
       sending = false;
       btn.disabled = false;
+      btn.textContent = original;
     }
   });
 }
@@ -568,7 +572,7 @@ function initEducation() {
         scrollTrigger: {
           trigger: section,
           start: "top 72%",
-          once: true,
+          toggleActions: "play play none reverse",
         },
       });
     }
@@ -597,7 +601,7 @@ function initSkillsReveal() {
     scrollTrigger: {
       trigger: section,
       start: "top 75%",
-      once: true,
+      toggleActions: "play play none reverse",
     },
   });
 }
@@ -652,7 +656,7 @@ function initAbout() {
       scrollTrigger: {
         trigger: el,
         start: "top 88%",
-        once: true,
+        toggleActions: "play play none reverse",
       },
     });
   });
@@ -675,7 +679,7 @@ function initExperienceJourney() {
     y: 24,
     duration: 0.7,
     ease: "power3.out",
-    scrollTrigger: { trigger: section, start: "top 75%" },
+    scrollTrigger: { trigger: section, start: "top 75%", toggleActions: "play play none reverse" },
   });
 
   // One builder for every panel entrance; only the travel distance and
@@ -690,7 +694,7 @@ function initExperienceJourney() {
       scrollTrigger: {
         trigger: panel,
         start: "top 86%",
-        toggleActions: "play none none reverse",
+        toggleActions: "play play none reverse",
       },
     });
     tl.from(panel, { opacity: 0, x, y, duration: 0.7, ease: "power3.out" });
@@ -739,22 +743,230 @@ function initExperienceJourney() {
   ScrollTrigger.refresh();
 }
 
-/* === SAKUGA VFX === */
-// Hero sakuga-buttons are not anchors: a delegated document click
-// (registered on its own listener, independent of the main init
-// chain) scrolls to the target section through Lenis, like the nav
-// links do. Clicks inside the component's shadow root retarget to
-// the host element, so closest() finds the button.
-document.addEventListener("DOMContentLoaded", () => {
-  document.addEventListener("click", (event) => {
-    const el = event.target.closest("sakuga-button[data-target]");
-    if (!el) return;
-    const target = document.querySelector(el.getAttribute("data-target"));
-    if (!target) return;
-    if (window.__lenis) {
-      window.__lenis.scrollTo(target, { offset: -72, duration: 1.4 });
-    } else {
-      target.scrollIntoView({ behavior: "smooth" });
+/* === FX: MANGA IMPACT (hand-built) === */
+// One fixed canvas over the page draws every effect in white ink:
+// impact bursts on button clicks, dust puffs at the caret while
+// typing in the contact form, and a check burst when a message is
+// delivered. The rAF loop only runs while particles are alive.
+function initImpactFx() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.cssText =
+    "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:200";
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function sizeCanvas() {
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeCanvas();
+  window.addEventListener("resize", sizeCanvas);
+
+  const particles = [];
+  let running = false;
+
+  function loop() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    const now = performance.now();
+    for (let i = particles.length - 1; i >= 0; i -= 1) {
+      const p = particles[i];
+      const t = (now - p.born) / p.life;
+      if (t >= 1) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.draw(ctx, p, t);
     }
+    if (particles.length) {
+      requestAnimationFrame(loop);
+    } else {
+      running = false;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  function spawn(p) {
+    p.born = performance.now();
+    particles.push(p);
+    if (!running) {
+      running = true;
+      requestAnimationFrame(loop);
+    }
+  }
+
+  const INK = "255, 255, 255";
+
+  function spike(x, y, angle, len, width, life) {
+    spawn({
+      life,
+      draw(c, p, t) {
+        const l = len * (1 - Math.pow(1 - t, 3));
+        const a = (1 - t) * 0.9;
+        c.strokeStyle = `rgba(${INK}, ${a})`;
+        c.lineWidth = width * (1 - t * 0.6);
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(x + Math.cos(angle) * 6, y + Math.sin(angle) * 6);
+        c.lineTo(x + Math.cos(angle) * l, y + Math.sin(angle) * l);
+        c.stroke();
+      },
+    });
+  }
+
+  function puff(x, y, r, driftX, driftY, life, filled) {
+    spawn({
+      life,
+      draw(c, p, t) {
+        const cx = x + driftX * t;
+        const cy = y + driftY * t - 14 * t;
+        const cr = r * (0.5 + t * 0.9);
+        c.beginPath();
+        // Three overlapping lobes read as one ink cloud.
+        c.arc(cx, cy, cr, 0, Math.PI * 2);
+        c.arc(cx - cr * 0.7, cy + cr * 0.25, cr * 0.62, 0, Math.PI * 2);
+        c.arc(cx + cr * 0.7, cy + cr * 0.2, cr * 0.58, 0, Math.PI * 2);
+        if (filled) {
+          c.fillStyle = `rgba(${INK}, ${0.85 * (1 - t)})`;
+          c.fill();
+        } else {
+          c.strokeStyle = `rgba(${INK}, ${0.7 * (1 - t)})`;
+          c.lineWidth = 1.6;
+          c.stroke();
+        }
+      },
+    });
+  }
+
+  function ring(x, y, maxR, life) {
+    spawn({
+      life,
+      draw(c, p, t) {
+        c.beginPath();
+        c.ellipse(x, y - 6 * t, maxR * t + 4, (maxR * t + 4) * 0.42, 0, 0, Math.PI * 2);
+        c.strokeStyle = `rgba(${INK}, ${0.55 * (1 - t)})`;
+        c.lineWidth = 1.8 * (1 - t) + 0.4;
+        c.stroke();
+      },
+    });
+  }
+
+  function sfxText(x, y, text, size, life) {
+    spawn({
+      life,
+      draw(c, p, t) {
+        const pop = t < 0.25 ? 0.5 + (t / 0.25) * 0.62 : 1.12 - (t - 0.25) * 0.16;
+        c.save();
+        c.translate(x, y);
+        c.rotate(-0.06);
+        c.scale(pop, pop);
+        c.font = `${size}px Anton, sans-serif`;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.globalAlpha = t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1;
+        c.lineWidth = size / 6;
+        c.strokeStyle = "rgba(0, 0, 0, 0.9)";
+        c.strokeText(text, 0, 0);
+        c.fillStyle = `rgba(${INK}, 1)`;
+        c.fillText(text, 0, 0);
+        c.restore();
+        c.globalAlpha = 1;
+      },
+    });
+  }
+
+  function burst(x, y, quiet) {
+    const spikes = quiet ? 5 : 11;
+    for (let i = 0; i < spikes; i += 1) {
+      const angle = (i / spikes) * Math.PI * 2 + Math.random() * 0.35;
+      spike(x, y, angle, (quiet ? 34 : 62) + Math.random() * 26, quiet ? 2 : 3, 420 + Math.random() * 160);
+    }
+    if (!quiet) {
+      puff(x - 30, y + 8, 13, -16, 4, 750, true);
+      puff(x + 32, y + 10, 11, 18, 4, 800, true);
+      puff(x, y + 16, 9, 2, 6, 700, true);
+      ring(x, y, 44, 850);
+      ring(x, y, 30, 700);
+      sfxText(x, y - 54, "ドン!", 34, 900);
+    } else {
+      puff(x + 20, y + 8, 8, 12, 2, 600, true);
+    }
+  }
+
+  // Button bursts: fire on click, at the element's centre. Anchors
+  // keep their native navigation (Lenis smooth scroll handles it).
+  document.querySelectorAll("[data-fx]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const r = el.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, el.dataset.fx !== "burst");
+    });
   });
-});
+
+  // Success check over the submit button, called by the form handler.
+  window.__fxCheck = (el) => {
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    burst(cx, cy, true);
+    spawn({
+      life: 1100,
+      draw(c, p, t) {
+        const seg = t < 0.5 ? t / 0.5 : 1;
+        const seg2 = t < 0.5 ? 0 : (t - 0.5) / 0.5;
+        c.strokeStyle = `rgba(${INK}, ${t > 0.8 ? 1 - (t - 0.8) / 0.2 : 1})`;
+        c.lineWidth = 4;
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.beginPath();
+        c.moveTo(cx - 16, cy);
+        c.lineTo(cx - 16 + 10 * seg, cy + 10 * seg);
+        if (seg2 > 0) c.lineTo(cx - 6 + 22 * seg2, cy + 10 - 24 * seg2);
+        c.stroke();
+      },
+    });
+  };
+
+  // Typing dust: a mirror element measures the caret's x offset, then
+  // a few dust puffs rise from the caret at the field's baseline.
+  const mirror = document.createElement("div");
+  mirror.style.cssText =
+    "position:absolute;visibility:hidden;white-space:pre;overflow:hidden;top:0;left:-9999px";
+  document.body.appendChild(mirror);
+
+  function caretPoint(field) {
+    const style = window.getComputedStyle(field);
+    ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "paddingLeft"].forEach(
+      (prop) => {
+        mirror.style[prop] = style[prop];
+      }
+    );
+    const pos = field.selectionStart || 0;
+    mirror.textContent = field.value.substring(0, pos);
+    const rect = field.getBoundingClientRect();
+    const x = rect.left + mirror.getBoundingClientRect().width;
+    return { x: Math.min(x, rect.right - 6), y: rect.bottom - 7 };
+  }
+
+  document.querySelectorAll("#contact-form .form-input").forEach((field) => {
+    field.addEventListener("input", () => {
+      if (field.tagName === "TEXTAREA") {
+        const rect = field.getBoundingClientRect();
+        puff(rect.left + 24 + Math.random() * 30, rect.bottom - 8, 6, -4, -2, 550, false);
+        return;
+      }
+      const pt = caretPoint(field);
+      puff(pt.x, pt.y, 5.5, -5, -2, 520, false);
+      puff(pt.x + 3, pt.y + 1, 3.5, 5, -1, 430, false);
+      if (Math.random() > 0.6) spike(pt.x, pt.y, -Math.PI / 2 + (Math.random() - 0.5), 12, 1.4, 300);
+    });
+    field.addEventListener("focus", () => {
+      const rect = field.getBoundingClientRect();
+      spike(rect.left + 8, rect.top + 6, -0.7, 15, 2, 380);
+      spike(rect.left + 16, rect.top + 2, -0.2, 12, 1.6, 340);
+    });
+  });
+}
