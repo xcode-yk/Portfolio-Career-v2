@@ -841,7 +841,7 @@ function initExperienceJourney() {
   section.querySelectorAll(".exp-panel").forEach((panel) => {
     const stop = panel.closest(".exp-stop");
     const fromRight = stop && stop.classList.contains("exp-stop--right");
-    mm.add("(min-width: 768px) and (max-width: 1023px)", () =>
+    mm.add("(min-width: 768px) and (max-width: 1279px)", () =>
       buildPanelTimeline(panel, { x: fromRight ? 48 : -48, withNode: true })
     );
     mm.add("(max-width: 767px)", () => buildPanelTimeline(panel, { y: 28 }));
@@ -852,7 +852,7 @@ function initExperienceJourney() {
   const journey = section.querySelector(".exp-journey");
   const fill = section.querySelector(".exp-route-fill");
   if (journey && fill) {
-    mm.add("(max-width: 1023px)", () => {
+    mm.add("(max-width: 1279px)", () => {
       const tween = gsap.fromTo(
         fill,
         { scaleY: 0 },
@@ -877,7 +877,7 @@ function initExperienceJourney() {
 
   // Desktop pin panning: the section locks, the journey sweeps
   // sideways, and the backdrop drifts against the sweep.
-  mm.add("(min-width: 1024px)", () => {
+  mm.add("(min-width: 1280px) and (pointer: fine)", () => {
     const track = section.querySelector(".exp-journey");
     if (!track) return;
     const stops = Array.from(section.querySelectorAll(".exp-stop"));

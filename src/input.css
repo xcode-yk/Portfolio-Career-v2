@@ -455,7 +455,7 @@
 
   /* Experience pin panning (desktop only; .exp-pin comes from JS):
      the journey turns into a horizontal track the pinned scroll sweeps. */
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .exp-pin {
       min-height: 100vh;
       display: flex;
@@ -483,7 +483,7 @@
       flex: none;
       width: 56vw;
       max-width: 620px;
-      margin-bottom: 0;
+      margin: 0;
       padding-left: 0;
       opacity: 0.55;
       transform: scale(0.96);
@@ -516,9 +516,10 @@
       );
     }
 
-    .exp-pin .exp-node {
-      top: 1.6rem;
+    .exp-pin .exp-stop .exp-node {
+      top: -3.9rem;
       left: 50%;
+      right: auto;
       transform: translate(-50%, -50%) rotate(45deg);
       transition: background 0.3s ease, box-shadow 0.3s ease;
     }
