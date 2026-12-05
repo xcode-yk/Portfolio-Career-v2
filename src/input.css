@@ -1062,3 +1062,54 @@
     pointer-events: none;
   }
 }
+
+/* === MANGA PRESENCE 08: CHAPTER DECORATION ===
+   Giant outlined SFX behind each chapter title, a stronger focus
+   fan, brush-stroke bars instead of straight rules, and graded
+   screentone settling into the tops of three scenes. Decoration
+   stays in heads and backgrounds — never over body text, the form,
+   or the scene videos themselves. */
+@layer utilities {
+  .chapter-head {
+    position: relative;
+  }
+
+  .chapter-sfx {
+    position: absolute;
+    top: 50%;
+    right: -0.5rem;
+    transform: translateY(-50%) rotate(-3deg);
+    z-index: -1;
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(5rem, 16vw, 11rem);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.13);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .chapter-focus {
+    background: repeating-conic-gradient(from -8deg at 16% 58%, rgba(255, 255, 255, 0.2) 0deg 1.4deg, transparent 1.4deg 6deg);
+  }
+
+  .brush-bar {
+    display: block;
+    margin-top: 1.1rem;
+    opacity: 0.9;
+  }
+
+  .about-scene::after,
+  .edu-scene::after,
+  .contact-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1.2px, transparent 1.8px);
+    background-size: 11px 11px;
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 34%);
+    mask-image: linear-gradient(to bottom, #000, transparent 34%);
+  }
+}
