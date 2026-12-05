@@ -363,21 +363,6 @@
     @apply hover:bg-accent-hover hover:border-accent-hover hover:shadow-[0_6px_24px_-4px_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
   }
 
-  /* Pen-scratch layer for the whole navbar: a canvas stretched over
-     the bar. Moving the cursor across the navbar scratches rough ink
-     strokes along its path (drawn by initNavScratch in main.js); the
-     strokes fade out on their own. Sits above the bar background but
-     below the nav content. */
-  #nav-scratch {
-    @apply absolute inset-0 pointer-events-none;
-    z-index: 1;
-  }
-
-  #navbar nav,
-  #navbar #mobile-menu {
-    position: relative;
-    z-index: 2;
-  }
 
 
   /* Shared shine sweep for the two filled buttons (identical gradient). */
