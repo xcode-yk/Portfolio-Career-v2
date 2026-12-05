@@ -6,10 +6,10 @@ document.addEventListener("DOMContentLoaded", () => {
   initNavbarScroll();
   initSmoothScroll();
   if (isLocal()) initElementPicker();
-  initTypewriter();
   initContactForm();
   revealHeroItems();
   initHero();
+  initAbout();
   initEducation();
 });
 
@@ -175,38 +175,6 @@ function initSmoothScroll() {
       }
     });
   });
-}
-
-function initTypewriter() {
-  const el = document.getElementById("about-text");
-  if (!el) return;
-  const text = el.dataset.text || "";
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function type(start) {
-    if (reduced) {
-      el.textContent = text;
-      return;
-    }
-    el.textContent = text.slice(0, start);
-    if (start < text.length) {
-      setTimeout(() => type(start + 1), 28);
-    }
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          type(0);
-          observer.disconnect();
-        }
-      });
-    },
-    { threshold: 0.3 }
-  );
-
-  observer.observe(el);
 }
 
 function initElementPicker() {
@@ -579,4 +547,60 @@ function initEducation() {
       });
     }
   );
+}
+
+/* === TIKET 03: ABOUT === */
+function initAbout() {
+  const section = document.getElementById("about");
+  if (!section) return;
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
+
+  // The road scene drifts slower than the page while the section passes.
+  // Same matchMedia pattern as initHero: lighter travel on mobile.
+  const sceneImg = section.querySelector(".about-scene-img");
+  if (sceneImg) {
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        isDesktop: "(min-width: 768px)",
+        isMobile: "(max-width: 767px)",
+      },
+      (context) => {
+        const depth = context.conditions.isDesktop ? 1 : 0.45;
+        gsap.fromTo(
+          sceneImg,
+          { yPercent: -5 * depth },
+          {
+            yPercent: 5 * depth,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
+      }
+    );
+  }
+
+  // Each element gets its own trigger, so the chapter head and the three
+  // panels reveal in reading order as they enter the viewport.
+  // gsap.from keeps the content visible when GSAP is unavailable.
+  section.querySelectorAll(".about-head, .about-panel").forEach((el) => {
+    gsap.from(el, {
+      y: 48,
+      opacity: 0,
+      duration: 0.9,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: el,
+        start: "top 88%",
+        once: true,
+      },
+    });
+  });
 }
