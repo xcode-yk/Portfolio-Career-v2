@@ -604,6 +604,51 @@ function initSkillsReveal() {
       toggleActions: "play play none reverse",
     },
   });
+
+  // Layered drift: the screentone backdrop floats one way while the
+  // side column (Field Tools + Professional) rides slightly against
+  // the Core panel, so the chapter has depth like the other scenes.
+  // Lighter travel on mobile, same matchMedia pattern as About.
+  const mm = gsap.matchMedia();
+  mm.add(
+    {
+      isDesktop: "(min-width: 1024px)",
+      isMobile: "(max-width: 1023px)",
+    },
+    (context) => {
+      const depth = context.conditions.isDesktop ? 1 : 0.45;
+      gsap.fromTo(
+        section.querySelector(".skills-bg"),
+        { yPercent: -5 * depth },
+        {
+          yPercent: 5 * depth,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        }
+      );
+      if (context.conditions.isDesktop) {
+        gsap.fromTo(
+          section.querySelector(".skills-col-side"),
+          { y: 34 },
+          {
+            y: -14,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
+            },
+          }
+        );
+      }
+    }
+  );
 }
 
 /* === TIKET 03: ABOUT === */

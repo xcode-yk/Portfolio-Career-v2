@@ -528,6 +528,33 @@
      adds the padding, clipping, and one screentone corner per panel (the
      manga identity motif), masked into the corner so it never sits
      behind text. Dot values match .halftone (Tiket 01). */
+  /* Screentone backdrop for the Skills chapter: a halftone dot field
+     and one oversized ink ring, both drifting on scroll (initSkillsReveal)
+     behind the panels. Oversized so the drift never exposes an edge. */
+  .skills-bg {
+    @apply absolute pointer-events-none;
+    inset: -12% 0;
+    z-index: 0;
+  }
+
+  .skills-bg-dots {
+    @apply absolute inset-0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1.2px, transparent 1.8px);
+    background-size: 14px 14px;
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 42%, #000 30%, transparent 78%);
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 42%, #000 30%, transparent 78%);
+  }
+
+  .skills-ring {
+    @apply absolute rounded-full;
+    top: 4%;
+    right: -6rem;
+    width: 22rem;
+    height: 22rem;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 10px rgba(10, 10, 10, 1), inset 0 0 0 12px rgba(255, 255, 255, 0.05);
+  }
+
   .skill-panel {
     @apply overflow-hidden p-6 md:p-7;
   }

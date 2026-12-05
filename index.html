@@ -158,8 +158,14 @@
         </section>
 
         <!-- Skills Section -->
-        <section id="skills" class="py-20 scroll-mt-20">
-            <div class="container mx-auto px-6">
+        <section id="skills" class="relative overflow-hidden py-20 scroll-mt-20">
+            <!-- Screentone backdrop: gives the chapter the same layered
+                 depth as the other scenes without a picture -->
+            <div class="skills-bg" aria-hidden="true">
+                <div class="skills-bg-dots"></div>
+                <div class="skills-ring"></div>
+            </div>
+            <div class="container relative mx-auto px-6">
                 <div class="max-w-5xl mx-auto">
                     <div class="skills-reveal mb-10 md:mb-12">
                         <p class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-text-secondary">
@@ -191,7 +197,7 @@
                             </ul>
                         </article>
 
-                        <div class="flex flex-col gap-8 lg:col-span-2">
+                        <div class="skills-col-side flex flex-col gap-8 lg:col-span-2">
                             <!-- Field Tools & Equipment -->
                             <article class="manga-panel skill-panel skills-reveal">
                                 <div class="skill-panel-head">
