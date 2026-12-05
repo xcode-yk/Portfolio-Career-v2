@@ -368,32 +368,35 @@ function initHeroVideo() {
     });
   };
 
-  const tryTier = (i) => {
-    if (i >= tiers.length) {
-      loadPlates();
-      return;
-    }
-    fetch(tiers[i], { method: "HEAD" })
-      .then((res) => {
-        if (!res.ok) {
-          tryTier(i + 1);
-          return;
-        }
-        video.src = tiers[i];
-        video.addEventListener(
-          "canplay",
-          () => {
-            hero.classList.add("has-video");
-            video.play().catch(() => {});
-          },
-          { once: true }
-        );
-        video.load();
-      })
-      .catch(() => tryTier(i + 1));
+  // Direct src assignment (the scene videos proved this path plays);
+  // a failed tier falls through on the error event, plates are last.
+  let tier = 0;
+  let retryArmed = false;
+  const armPlayRetry = () => {
+    if (retryArmed) return;
+    retryArmed = true;
+    const retry = () => video.play().catch(() => {});
+    ["pointerdown", "keydown", "touchstart"].forEach((ev) =>
+      window.addEventListener(ev, retry, { once: true, passive: true })
+    );
   };
 
-  tryTier(0);
+  video.addEventListener("error", () => {
+    tier += 1;
+    if (tier < tiers.length) {
+      video.src = tiers[tier];
+      video.load();
+    } else {
+      loadPlates();
+    }
+  });
+  video.addEventListener("canplay", () => {
+    hero.classList.add("has-video");
+    video.play().catch(() => armPlayRetry());
+  });
+
+  video.src = tiers[0];
+  video.load();
 }
 
 function initSceneVideos() {
