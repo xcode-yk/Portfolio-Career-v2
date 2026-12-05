@@ -352,73 +352,49 @@ function initHeroVideo() {
   const video = document.getElementById("hero-video");
   if (!hero || !video) return;
 
-  // The loop file is produced later by the user (Google Flow). Only wire
-  // it up when it actually exists, so the poster shows without errors.
-  fetch("./assets/video/hero-loop.webm", { method: "HEAD" })
-    .then((res) => {
-      if (!res.ok) return;
-      video.src = "./assets/video/hero-loop.webm";
-      video.addEventListener(
-        "canplay",
-        () => {
-          hero.classList.add("has-video");
-          video.play().catch(() => {});
-        },
-        { once: true }
-      );
-      video.load();
-    })
-    .catch(() => {});
-}
+  // Two tiers: sharp for desktop, light for small screens / data saver.
+  // The ink plates are only fetched when no video can play, so a living
+  // hero never pays for both.
+  const small =
+    window.matchMedia("(max-width: 820px)").matches ||
+    (navigator.connection && navigator.connection.saveData);
+  const tiers = small
+    ? ["./assets/video/hero-loop-sm.webm", "./assets/video/hero-loop.webm"]
+    : ["./assets/video/hero-loop.webm", "./assets/video/hero-loop-sm.webm"];
 
-function initSceneVideos() {
-  const videos = document.querySelectorAll("video.scene-video[data-src]");
-  if (!videos.length) return;
+  const loadPlates = () => {
+    hero.querySelectorAll("img.hero-layer[data-src]").forEach((img) => {
+      img.src = img.dataset.src;
+    });
+  };
 
-  // Reduced motion: the stills stay, the files are never fetched.
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  const loadObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const video = entry.target;
-        if (!video.src) {
-          video.src = video.dataset.src;
-          video.load();
+  const tryTier = (i) => {
+    if (i >= tiers.length) {
+      loadPlates();
+      return;
+    }
+    fetch(tiers[i], { method: "HEAD" })
+      .then((res) => {
+        if (!res.ok) {
+          tryTier(i + 1);
+          return;
         }
-        loadObserver.unobserve(video);
-      });
-    },
-    { rootMargin: "300px" }
-  );
+        video.src = tiers[i];
+        video.addEventListener(
+          "canplay",
+          () => {
+            hero.classList.add("has-video");
+            video.play().catch(() => {});
+          },
+          { once: true }
+        );
+        video.load();
+      })
+      .catch(() => tryTier(i + 1));
+  };
 
-  const playObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        const video = entry.target;
-        if (entry.isIntersecting) {
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      });
-    },
-    { threshold: 0.05 }
-  );
-
-  videos.forEach((video) => {
-    video.addEventListener(
-      "canplay",
-      () => video.classList.add("is-live"),
-      { once: true }
-    );
-    loadObserver.observe(video);
-    playObserver.observe(video);
-  });
+  tryTier(0);
 }
-
-document.addEventListener("DOMContentLoaded", initSceneVideos);
 
 function initHero() {
   initHeroVideo();

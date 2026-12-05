@@ -130,6 +130,14 @@
   /* Hero: layered manga night-town scene. Layers are oversized so the
      scroll parallax never exposes an edge. Ink plates are drawn on pure
      black, so mix-blend-mode: screen drops the black and stacks the ink. */
+  /* Placeholder while the hero scene loads: the manga dot field on
+     page black, so the first paint is a texture, never an empty hole. */
+  .hero-scene {
+    background-color: #0A0A0A;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
+    background-size: 14px 14px;
+  }
+
   .hero-layer {
     @apply absolute left-0 w-full pointer-events-none;
     top: -7%;
