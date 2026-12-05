@@ -942,10 +942,11 @@ function initImpactFx() {
     }
   }
 
-  // Button bursts: fire on click, at the element's centre. Anchors
-  // keep their native navigation (Lenis smooth scroll handles it).
+  // Button bursts: fire on pointerdown (not click) so a fingertip
+  // gets the burst the instant it lands, exactly like a mouse press.
+  // Anchors keep their native navigation (Lenis smooth scroll).
   document.querySelectorAll("[data-fx]").forEach((el) => {
-    el.addEventListener("click", () => {
+    el.addEventListener("pointerdown", () => {
       const r = el.getBoundingClientRect();
       burst(r.left + r.width / 2, r.top + r.height / 2, el.dataset.fx !== "burst");
     });
@@ -1015,3 +1016,16 @@ function initImpactFx() {
     });
   });
 }
+
+/* === NAV BRUSH: TOUCH === */
+// The brush sweep is a :hover effect, and touchscreens have no
+// hover: a tap plays the sweep via a short-lived class instead,
+// just before the link's own navigation takes over.
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    link.addEventListener("pointerdown", () => {
+      link.classList.add("brush-play");
+      window.setTimeout(() => link.classList.remove("brush-play"), 650);
+    });
+  });
+});

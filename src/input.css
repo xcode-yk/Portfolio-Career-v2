@@ -382,11 +382,13 @@
     @apply relative z-10 transition-colors duration-200;
   }
 
-  .nav-link:hover .nav-brush {
+  .nav-link:hover .nav-brush,
+  .nav-link.brush-play .nav-brush {
     clip-path: inset(0 0 0 0);
   }
 
-  .nav-link:hover .nav-word {
+  .nav-link:hover .nav-word,
+  .nav-link.brush-play .nav-word {
     color: #0a0a0a;
   }
 
