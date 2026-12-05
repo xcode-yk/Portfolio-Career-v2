@@ -8,8 +8,8 @@
   }
 
   .manga-panel {
-    @apply relative bg-bg-secondary border-2 border-white/80;
-    box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.85);
+    @apply relative bg-bg-secondary border-white/80;
+    border-width: 3px;
   }
 
   /* Printed-paper grain over the whole page: a fractal-noise tile at
@@ -354,13 +354,10 @@
     writing-mode: vertical-rl;
   }
 
-  /* Seam bands: a silhouette strip riding the top edge of the
-     incoming chapter, over the zone where its scene crossfades over
-     the previous chapter's tail (the incoming section is pulled up
-     by .seam-pull). The band's bottom fades into the scene below it,
-     so the only hard line is the inked skyline on top. */
+  /* Seam bands: a silhouette strip on the incoming chapter's top
+     edge, over the crossfade zone created by .seam-pull. */
   .seam-pull {
-    margin-top: -10vh;
+    margin-top: -12vh;
     z-index: 6;
   }
 
@@ -456,11 +453,8 @@
     background: linear-gradient(to bottom, rgba(10, 10, 10, 0.82), rgba(10, 10, 10, 0.72) 45%, rgba(10, 10, 10, 0.85));
   }
 
-  /* Experience pin panning (desktop only, .exp-pin is added by JS
-     when the pin initializes): the journey becomes a horizontal track
-     the pinned scroll sweeps across. Stops rest dimmed and slightly
-     small; the active stop is full and bright. The route turns
-     horizontal above the panels, its fill drawn left to right. */
+  /* Experience pin panning (desktop only; .exp-pin comes from JS):
+     the journey turns into a horizontal track the pinned scroll sweeps. */
   @media (min-width: 1024px) {
     .exp-pin {
       min-height: 100vh;
@@ -471,6 +465,9 @@
     .exp-pin .exp-backdrop {
       top: -4%;
       bottom: -4%;
+      left: -4%;
+      right: -4%;
+      width: auto;
       height: auto;
     }
 
@@ -982,23 +979,8 @@
 }
 
 /* === MANGA PRESENCE 07: CARD PACKAGE ===
-   The shared panel goes full manga: 3px ink border, a halftone
-   plate behind it instead of the flat shadow (the plate is tilted
-   a breath off-square, alternating per panel — the paste-up look —
-   without ever touching the panel's own transform, so GSAP reveals
-   stay safe), focus lines bursting from behind the top-left corner
-   on hover/touch, and a continuous koma number at the corner. */
+   Halftone plate behind every panel, frame-ray focus bursts, koma. */
 @layer utilities {
-  .manga-panel {
-    border-width: 3px;
-    box-shadow: none;
-  }
-
-  .manga-panel.manga-panel:hover,
-  .manga-panel.manga-panel.card-touch {
-    box-shadow: none;
-  }
-
   .manga-panel::after {
     content: "";
     position: absolute;
@@ -1016,10 +998,6 @@
     transform: translate(15px, 15px) rotate(var(--tilt, 0.6deg));
   }
 
-  .manga-panel:nth-of-type(even) {
-    --tilt: -0.6deg;
-  }
-
   .exp-stop--right .manga-panel::after {
     transform: translate(-10px, 10px) rotate(var(--tilt, 0.6deg));
   }
@@ -1029,25 +1007,24 @@
     transform: translate(-15px, 15px) rotate(var(--tilt, 0.6deg));
   }
 
-  .manga-panel:not(.skill-panel)::before {
-    content: "";
-    position: absolute;
-    top: -1.4rem;
-    left: -1.4rem;
-    width: 9rem;
-    height: 9rem;
-    z-index: -1;
-    pointer-events: none;
-    background: repeating-conic-gradient(from -90deg at 100% 100%, rgba(255, 255, 255, 0.55) 0deg 2deg, transparent 2deg 9deg);
-    -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0 55%, transparent 72%);
-    mask-image: radial-gradient(circle at 100% 100%, #000 0 55%, transparent 72%);
+  .panel-frame {
+    overflow: visible;
+  }
+
+  .frame-rays {
     opacity: 0;
     transition: opacity 0.35s ease;
   }
 
-  .manga-panel:not(.skill-panel):hover::before,
-  .manga-panel:not(.skill-panel).card-touch::before {
-    opacity: 0.6;
+  .frame-rays line {
+    stroke: rgba(255, 255, 255, 0.6);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .manga-panel:hover .frame-rays,
+  .manga-panel.card-touch .frame-rays {
+    opacity: 0.55;
   }
 
   .koma-num {
@@ -1064,11 +1041,7 @@
 }
 
 /* === MANGA PRESENCE 08: CHAPTER DECORATION ===
-   Giant outlined SFX behind each chapter title, a stronger focus
-   fan, brush-stroke bars instead of straight rules, and graded
-   screentone settling into the tops of three scenes. Decoration
-   stays in heads and backgrounds — never over body text, the form,
-   or the scene videos themselves. */
+   SFX behind titles, brush bars, screentone in scene backgrounds. */
 @layer utilities {
   .chapter-head {
     position: relative;
@@ -1100,24 +1073,16 @@
     opacity: 0.9;
   }
 
-  .about-scene::after,
-  .edu-scene::after,
-  .contact-scene::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1.2px, transparent 1.8px);
-    background-size: 11px 11px;
-    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 34%);
-    mask-image: linear-gradient(to bottom, #000, transparent 34%);
+  .about-scene,
+  .edu-scene,
+  .contact-scene {
+    background-image: linear-gradient(to bottom, rgba(10, 10, 10, 0) 60%, #0a0a0a 96%), radial-gradient(rgba(255, 255, 255, 0.13) 1.2px, transparent 1.8px);
+    background-size: auto, 11px 11px;
   }
 }
 
 /* === MANGA PRESENCE 09: SPEECH BALLOONS ===
-   Chapter openers speak from inside a manga balloon: white oval,
-   thick ink outline, small tail. The words inside are unchanged —
-   only the container is manga. */
+   Chapter openers in a white ink balloon; the words are unchanged. */
 @layer utilities {
   .balloon {
     display: inline-block;
@@ -1141,6 +1106,10 @@
     border-right: 3px solid #0a0a0a;
     border-bottom: 3px solid #0a0a0a;
     transform: rotate(45deg);
+  }
+
+  .balloon.flex {
+    display: inline-flex;
   }
 
   .balloon span {

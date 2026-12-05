@@ -847,9 +847,8 @@ function initExperienceJourney() {
     mm.add("(max-width: 767px)", () => buildPanelTimeline(panel, { y: 28 }));
   });
 
-  // The dashed route draws itself as the reader travels the chapter.
-  // Below the pin breakpoint the route is vertical; at desktop widths
-  // the pin branch below owns the (horizontal) fill instead.
+  // The dashed route draws itself as the reader travels the chapter;
+  // below the pin breakpoint it stays vertical (the pin owns desktop).
   const journey = section.querySelector(".exp-journey");
   const fill = section.querySelector(".exp-route-fill");
   if (journey && fill) {
@@ -876,9 +875,8 @@ function initExperienceJourney() {
     });
   }
 
-  // Desktop pin panning: the section locks and the journey sweeps
-  // sideways, one stop per viewport-height of scroll. The backdrop
-  // drifts against the sweep; the horizontal route fills with it.
+  // Desktop pin panning: the section locks, the journey sweeps
+  // sideways, and the backdrop drifts against the sweep.
   mm.add("(min-width: 1024px)", () => {
     const track = section.querySelector(".exp-journey");
     if (!track) return;
@@ -926,8 +924,8 @@ function initExperienceJourney() {
       tweens.push(
         gsap.fromTo(
           backdrop,
-          { x: 26 },
-          { x: -26, ease: "none", scrollTrigger: { ...pinST } }
+          { x: () => window.innerWidth * 0.04 },
+          { x: () => -window.innerWidth * 0.04, ease: "none", scrollTrigger: { ...pinST } }
         )
       );
     }
@@ -1263,6 +1261,17 @@ function initMangaFoundations() {
     rect.setAttribute("height", "98.4");
     rect.setAttribute("pathLength", "1");
     svg.appendChild(rect);
+    const rays = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    rays.setAttribute("class", "frame-rays");
+    [[-34, -4], [-28, -14], [-18, -24], [-6, -30], [6, -28], [16, -20]].forEach(([rx, ry]) => {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", "1");
+      line.setAttribute("y1", "1");
+      line.setAttribute("x2", rx);
+      line.setAttribute("y2", ry);
+      rays.appendChild(line);
+    });
+    svg.appendChild(rays);
     panel.appendChild(svg);
 
     gsap.to(rect, {
