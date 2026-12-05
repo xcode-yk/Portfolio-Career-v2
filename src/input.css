@@ -86,18 +86,29 @@
     opacity: 1;
   }
 
+  /* Dark radial scrim behind the title block: the town layer's glow
+     burst sits exactly behind the text, so the text zone gets its own
+     pool of darkness regardless of which scene layer is brightest. */
+  .hero-scrim {
+    @apply absolute inset-0 pointer-events-none;
+    z-index: 15;
+    background: radial-gradient(ellipse 95% 62% at 50% 44%, rgba(4, 4, 4, 0.82) 0%, rgba(4, 4, 4, 0.55) 52%, rgba(4, 4, 4, 0) 78%);
+  }
+
   /* Pencil sketch on white paper: invert turns the paper black and the
      pencil lines white, then screen blend drops the black so only the
-     white line art sits on the scene. Bottom mask hides the paper cut. */
+     white line art sits on the scene. A radial vignette mask fades every
+     paper edge, not just the bottom cut. */
   .hero-character {
     @apply absolute bottom-0 pointer-events-none select-none;
     right: -8%;
     z-index: 10;
-    height: 44%;
-    filter: invert(1) contrast(1.12) brightness(0.96);
+    height: 40%;
+    opacity: 0.92;
+    filter: invert(1) contrast(1.08) brightness(0.9);
     mix-blend-mode: screen;
-    -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 99%);
-    mask-image: linear-gradient(to bottom, #000 82%, transparent 99%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 82% at 58% 42%, #000 52%, transparent 97%);
+    mask-image: radial-gradient(ellipse 72% 82% at 58% 42%, #000 52%, transparent 97%);
     will-change: transform;
   }
 
@@ -108,7 +119,7 @@
   @media (min-width: 768px) {
     .hero-character {
       right: 2%;
-      height: 64%;
+      height: 56%;
     }
 
     .hero-panels {
@@ -368,6 +379,13 @@
 @layer base {
   html {
     scroll-behavior: auto;
+  }
+
+  /* The navbar floats over the busy hero art at the top of the page;
+     a soft dark gradient keeps its links readable before the scrolled
+     background (added by JS) kicks in. */
+  #navbar {
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
   }
 
   h1, h2, h3 {

@@ -52,9 +52,12 @@
                 <img class="hero-layer hero-layer--mountain" src="./assets/hero/hero-mountain.webp" alt="">
                 <img class="hero-layer hero-layer--town" src="./assets/hero/hero-town.webp" alt="">
                 <img class="hero-layer hero-layer--front" src="./assets/hero/hero-front.webp" alt="">
-                <div class="absolute inset-0 bg-gradient-to-b from-bg-primary/70 via-transparent to-bg-primary"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-bg-primary/70 via-bg-primary/30 to-bg-primary"></div>
                 <div class="hero-glow"></div>
             </div>
+
+            <!-- Legibility scrim: keeps the title block readable over the bright town glow -->
+            <div class="hero-scrim" aria-hidden="true"></div>
 
             <!-- Character, front layer of the scene -->
             <img class="hero-character" src="./assets/hero/ryan-sketch.webp" alt="Pencil manga sketch of Ryan Fahri Atanto">
@@ -67,8 +70,8 @@
                         <span class="block lg:inline">Fahri</span>
                         <span class="block lg:inline">Atanto</span>
                     </h1>
-                    <p class="hero-item mt-5 text-sm font-semibold uppercase tracking-[0.3em] text-text-primary sm:text-base">Network Operation Engineer</p>
-                    <p class="hero-item mx-auto mt-5 max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
+                    <p class="hero-item mt-5 text-sm font-semibold uppercase tracking-[0.3em] text-text-primary [text-shadow:0_2px_16px_rgba(0,0,0,0.95)] sm:text-base">Network Operation Engineer</p>
+                    <p class="hero-item mx-auto mt-5 max-w-xl text-sm font-medium leading-relaxed text-text-primary/85 [text-shadow:0_1px_12px_rgba(0,0,0,0.95)] sm:text-base">
                         A Network Operation Engineer from Klaten. Four years of fiber, faults, and field work — keeping an ISP network, and the people on it, connected.
                     </p>
                     <div class="hero-item mt-9 flex flex-col justify-center gap-4 sm:flex-row">
