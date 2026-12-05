@@ -374,3 +374,90 @@
     }
   }
 }
+/* === TIKET 04: SKILLS === */
+@layer utilities {
+  /* Chapter 2 panels echo the dark Skills board. Frame, background, and
+     hard offset shadow come from .manga-panel (Tiket 01); this block only
+     adds the padding, clipping, and one screentone corner per panel (the
+     manga identity motif), masked into the corner so it never sits
+     behind text. Dot values match .halftone (Tiket 01). */
+  .skill-panel {
+    @apply overflow-hidden p-6 md:p-7;
+  }
+
+  .skill-panel::before {
+    content: "";
+    @apply absolute pointer-events-none;
+    top: 0;
+    right: 0;
+    width: 92px;
+    height: 92px;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.6px);
+    background-size: 10px 10px;
+    -webkit-mask-image: linear-gradient(to bottom left, #000 20%, transparent 75%);
+    mask-image: linear-gradient(to bottom left, #000 20%, transparent 75%);
+  }
+
+  .skill-panel-head {
+    @apply relative flex items-center gap-3.5 mb-5 pb-4 border-b border-white/[0.16];
+  }
+
+  .skill-panel-icon {
+    @apply flex items-center justify-center w-11 h-11 shrink-0 text-text-primary border-2 border-white/70 bg-white/[0.04];
+  }
+
+  .skill-panel-icon svg {
+    @apply w-6 h-6;
+  }
+
+  .skill-panel-head h3 {
+    @apply text-lg md:text-xl font-semibold text-text-primary;
+  }
+
+  .skill-list {
+    @apply relative;
+  }
+
+  .skill-list li {
+    @apply flex items-center gap-3 px-2 py-2 text-[15px] text-text-primary/85 transition-all duration-200;
+  }
+
+  .skill-list li:hover {
+    @apply text-text-primary;
+    transform: translateX(3px);
+  }
+
+  /* Ink-square bullet: a small rotated square, filled on row hover. */
+  .skill-marker {
+    @apply shrink-0 border-[1.5px] border-white/80;
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    transition: background-color 0.2s ease;
+  }
+
+  .skill-list li:hover .skill-marker {
+    @apply bg-accent;
+  }
+
+  /* The two field tools get their own mini panels inside the card, the
+     way the board nests small panels inside the big composition. */
+  .skill-tool {
+    @apply relative flex flex-col items-center gap-2.5 px-3 py-5 text-center text-text-primary border-[1.5px] border-white/[0.28] bg-white/[0.03];
+  }
+
+  .skill-tool svg {
+    @apply w-7 h-7 text-text-primary/85;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skill-list li,
+    .skill-marker {
+      transition: none !important;
+    }
+
+    .skill-list li:hover {
+      transform: none;
+    }
+  }
+}

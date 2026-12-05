@@ -580,3 +580,30 @@ function initEducation() {
     }
   );
 }
+
+/* === TIKET 04: SKILLS === */
+document.addEventListener("DOMContentLoaded", initSkillsReveal);
+
+function initSkillsReveal() {
+  const section = document.getElementById("skills");
+  if (!section) return;
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
+
+  const targets = section.querySelectorAll(".skills-reveal");
+  if (!targets.length) return;
+
+  gsap.from(targets, {
+    y: 28,
+    autoAlpha: 0,
+    duration: 0.7,
+    ease: "power2.out",
+    stagger: 0.12,
+    scrollTrigger: {
+      trigger: section,
+      start: "top 75%",
+      once: true,
+    },
+  });
+}
