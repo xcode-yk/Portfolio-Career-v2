@@ -354,6 +354,38 @@
     writing-mode: vertical-rl;
   }
 
+  /* Seam bands: a silhouette strip riding the top edge of the
+     incoming chapter, over the zone where its scene crossfades over
+     the previous chapter's tail (the incoming section is pulled up
+     by .seam-pull). The band's bottom fades into the scene below it,
+     so the only hard line is the inked skyline on top. */
+  .seam-pull {
+    margin-top: -10vh;
+    z-index: 6;
+  }
+
+  .seam-band {
+    @apply absolute left-0 w-full pointer-events-none;
+    top: -1px;
+    height: 9vh;
+    min-height: 3.5rem;
+    z-index: 4;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
+  }
+
+  .seam-band svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .seam-splash {
+    @apply absolute pointer-events-none;
+    z-index: 4;
+    opacity: 0.5;
+  }
+
   /* Living scenes: each chapter's still is the base; its video loop
      fades in over the still only while the section is on screen
      (initSceneVideos). --scene-opacity matches the still's own
