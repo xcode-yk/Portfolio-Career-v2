@@ -846,18 +846,25 @@ function initImpactFx() {
 
   const INK = "255, 255, 255";
 
+  // All particle coordinates are PAGE coordinates. Every draw call
+  // converts to screen space with the current scroll offset, so an
+  // effect stays glued to the element that spawned it while the
+  // page scrolls (a fixed canvas alone would drag effects across
+  // sections during a smooth scroll).
   function spike(x, y, angle, len, width, life) {
     spawn({
       life,
       draw(c, p, t) {
+        const sx = x - window.scrollX;
+        const sy = y - window.scrollY;
         const l = len * (1 - Math.pow(1 - t, 3));
         const a = (1 - t) * 0.9;
         c.strokeStyle = `rgba(${INK}, ${a})`;
         c.lineWidth = width * (1 - t * 0.6);
         c.lineCap = "round";
         c.beginPath();
-        c.moveTo(x + Math.cos(angle) * 6, y + Math.sin(angle) * 6);
-        c.lineTo(x + Math.cos(angle) * l, y + Math.sin(angle) * l);
+        c.moveTo(sx + Math.cos(angle) * 6, sy + Math.sin(angle) * 6);
+        c.lineTo(sx + Math.cos(angle) * l, sy + Math.sin(angle) * l);
         c.stroke();
       },
     });
@@ -867,8 +874,8 @@ function initImpactFx() {
     spawn({
       life,
       draw(c, p, t) {
-        const cx = x + driftX * t;
-        const cy = y + driftY * t - 14 * t;
+        const cx = x - window.scrollX + driftX * t;
+        const cy = y - window.scrollY + driftY * t - 14 * t;
         const cr = r * (0.5 + t * 0.9);
         c.beginPath();
         // Three overlapping lobes read as one ink cloud.
@@ -892,7 +899,7 @@ function initImpactFx() {
       life,
       draw(c, p, t) {
         c.beginPath();
-        c.ellipse(x, y - 6 * t, maxR * t + 4, (maxR * t + 4) * 0.42, 0, 0, Math.PI * 2);
+        c.ellipse(x - window.scrollX, y - window.scrollY - 6 * t, maxR * t + 4, (maxR * t + 4) * 0.42, 0, 0, Math.PI * 2);
         c.strokeStyle = `rgba(${INK}, ${0.55 * (1 - t)})`;
         c.lineWidth = 1.8 * (1 - t) + 0.4;
         c.stroke();
@@ -906,7 +913,7 @@ function initImpactFx() {
       draw(c, p, t) {
         const pop = t < 0.25 ? 0.5 + (t / 0.25) * 0.62 : 1.12 - (t - 0.25) * 0.16;
         c.save();
-        c.translate(x, y);
+        c.translate(x - window.scrollX, y - window.scrollY);
         c.rotate(-0.06);
         c.scale(pop, pop);
         c.font = `${size}px Anton, sans-serif`;
@@ -948,15 +955,19 @@ function initImpactFx() {
   document.querySelectorAll("[data-fx]").forEach((el) => {
     el.addEventListener("pointerdown", () => {
       const r = el.getBoundingClientRect();
-      burst(r.left + r.width / 2, r.top + r.height / 2, el.dataset.fx !== "burst");
+      burst(
+        r.left + r.width / 2 + window.scrollX,
+        r.top + r.height / 2 + window.scrollY,
+        el.dataset.fx !== "burst"
+      );
     });
   });
 
   // Success check over the submit button, called by the form handler.
   window.__fxCheck = (el) => {
     const r = el.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
+    const cx = r.left + r.width / 2 + window.scrollX;
+    const cy = r.top + r.height / 2 + window.scrollY;
     burst(cx, cy, true);
     spawn({
       life: 1100,
@@ -967,10 +978,12 @@ function initImpactFx() {
         c.lineWidth = 4;
         c.lineCap = "round";
         c.lineJoin = "round";
+        const sx = cx - window.scrollX;
+        const sy = cy - window.scrollY;
         c.beginPath();
-        c.moveTo(cx - 16, cy);
-        c.lineTo(cx - 16 + 10 * seg, cy + 10 * seg);
-        if (seg2 > 0) c.lineTo(cx - 6 + 22 * seg2, cy + 10 - 24 * seg2);
+        c.moveTo(sx - 16, sy);
+        c.lineTo(sx - 16 + 10 * seg, sy + 10 * seg);
+        if (seg2 > 0) c.lineTo(sx - 6 + 22 * seg2, sy + 10 - 24 * seg2);
         c.stroke();
       },
     });
@@ -994,14 +1007,21 @@ function initImpactFx() {
     mirror.textContent = field.value.substring(0, pos);
     const rect = field.getBoundingClientRect();
     const x = rect.left + mirror.getBoundingClientRect().width;
-    return { x: Math.min(x, rect.right - 6), y: rect.bottom - 7 };
+    return {
+      x: Math.min(x, rect.right - 6) + window.scrollX,
+      y: rect.bottom - 7 + window.scrollY,
+    };
   }
 
   document.querySelectorAll("#contact-form .form-input").forEach((field) => {
     field.addEventListener("input", () => {
       if (field.tagName === "TEXTAREA") {
         const rect = field.getBoundingClientRect();
-        puff(rect.left + 24 + Math.random() * 30, rect.bottom - 8, 6, -4, -2, 550, false);
+        puff(
+          rect.left + 24 + Math.random() * 30 + window.scrollX,
+          rect.bottom - 8 + window.scrollY,
+          6, -4, -2, 550, false
+        );
         return;
       }
       const pt = caretPoint(field);
@@ -1011,8 +1031,8 @@ function initImpactFx() {
     });
     field.addEventListener("focus", () => {
       const rect = field.getBoundingClientRect();
-      spike(rect.left + 8, rect.top + 6, -0.7, 15, 2, 380);
-      spike(rect.left + 16, rect.top + 2, -0.2, 12, 1.6, 340);
+      spike(rect.left + 8 + window.scrollX, rect.top + 6 + window.scrollY, -0.7, 15, 2, 380);
+      spike(rect.left + 16 + window.scrollX, rect.top + 2 + window.scrollY, -0.2, 12, 1.6, 340);
     });
   });
 }
