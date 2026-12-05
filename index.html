@@ -66,7 +66,7 @@
             <img class="hero-character" src="./assets/hero/ryan-sketch.webp" alt="Pencil manga sketch of Ryan Fahri Atanto">
 
             <!-- Title block -->
-            <div class="hero-content relative z-20 flex flex-1 items-center justify-center px-6 pb-32 pt-32 text-center">
+            <div class="hero-content relative z-20 flex flex-1 items-center justify-center px-6 pb-24 pt-32 text-center">
                 <div class="mx-auto max-w-4xl">
                     <h1 class="hero-item font-display uppercase leading-[0.95] tracking-wide text-text-primary text-[15vw] sm:text-7xl md:text-8xl xl:text-9xl">
                         <span class="block lg:inline">Ryan</span>
@@ -84,15 +84,11 @@
                 </div>
             </div>
 
-            <!-- Manga panel strip + scroll cue -->
-            <a href="#about" class="hero-panels absolute inset-x-0 bottom-0 z-20 block" aria-label="Scroll down to About">
-                <span class="hero-panels-strip" aria-hidden="true">
-                    <img src="./assets/hero/hero-panels.webp" alt="">
-                </span>
-                <span class="hero-scroll-cue" aria-hidden="true">
-                    <span class="text-[10px] font-semibold uppercase tracking-[0.35em]">Scroll</span>
-                    <svg class="hero-scroll-chevron h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
-                </span>
+            <!-- Scroll cue only: the decorative panel strip was removed
+                 in the hero cleanup; one quiet cue sits on the scene. -->
+            <a href="#about" class="hero-scroll-cue" aria-label="Scroll down to About">
+                <span class="text-[10px] font-semibold uppercase tracking-[0.35em]">Scroll</span>
+                <svg class="hero-scroll-chevron h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
             </a>
         </section>
 

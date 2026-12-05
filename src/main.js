@@ -408,10 +408,10 @@ function initHero() {
       tl.to(".hero-layer--video", { yPercent: 4 * depth }, 0)
         .to(".hero-layer--sky", { yPercent: 5 * depth }, 0)
         .to(".hero-layer--mountain", { yPercent: 9 * depth }, 0)
-        .to(".hero-layer--town", { yPercent: 14 * depth }, 0)
-        .to(".hero-layer--front", { yPercent: 18 * depth }, 0)
-        .to(".hero-character", { yPercent: 20 * depth }, 0)
-        .to(".hero-content", { yPercent: -10 * depth, autoAlpha: 0 }, 0)
+        .to(".hero-layer--town", { yPercent: 10 * depth }, 0)
+        .to(".hero-layer--front", { yPercent: 12 * depth }, 0)
+        .to(".hero-character", { yPercent: 12 * depth }, 0)
+        .to(".hero-content", { yPercent: -6 * depth, autoAlpha: 0 }, 0)
         .to(".hero-scroll-chevron", { y: 6 }, 0);
     }
   );
