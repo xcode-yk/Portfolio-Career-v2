@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,23 +9,21 @@
     <link href="./dist/output.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body class="bg-bg-primary text-text-primary font-sans antialiased">
-    <div id="particles-js" class="fixed inset-0 z-0"></div>
     <div class="relative z-10">
 
     <!-- Header & Navbar -->
     <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-colors duration-300 hover:bg-accent/10">
         <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
             <a href="#" class="flex items-center space-x-2.5">
-                <img src="./assets/cv-logo.png" alt="Ryan Fahri Logo" class="h-8 w-8 rounded-lg">
-                <span class="text-lg font-bold text-text-primary">RyanFahri.</span>
+                <span class="font-display text-2xl tracking-wide text-text-primary">RYAN</span>
             </a>
             <div class="hidden md:flex space-x-7 items-center text-sm font-medium">
                 <a href="#about" class="nav-link text-text-secondary hover:text-accent transition">About</a>
-                <a href="#experience" class="nav-link text-text-secondary hover:text-accent transition">Experience</a>
                 <a href="#skills" class="nav-link text-text-secondary hover:text-accent transition">Skills</a>
+                <a href="#experience" class="nav-link text-text-secondary hover:text-accent transition">Experience</a>
                 <a href="#education" class="nav-link text-text-secondary hover:text-accent transition">Education</a>
                 <a href="#contact" class="nav-btn">Contact Me</a>
             </div>
@@ -33,10 +31,10 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
             </button>
         </nav>
-        <div id="mobile-menu" class="hidden md:hidden bg-white/90 backdrop-blur-xl border-b border-border">
+        <div id="mobile-menu" class="hidden md:hidden bg-black/95 backdrop-blur-xl border-b border-border">
             <a href="#about" class="block py-2.5 px-6 text-text-secondary hover:bg-bg-secondary">About</a>
-            <a href="#experience" class="block py-2.5 px-6 text-text-secondary hover:bg-bg-secondary">Experience</a>
             <a href="#skills" class="block py-2.5 px-6 text-text-secondary hover:bg-bg-secondary">Skills</a>
+            <a href="#experience" class="block py-2.5 px-6 text-text-secondary hover:bg-bg-secondary">Experience</a>
             <a href="#education" class="block py-2.5 px-6 text-text-secondary hover:bg-bg-secondary">Education</a>
             <a href="#contact" class="block py-2.5 px-6 text-text-secondary hover:bg-bg-secondary">Contact Me</a>
         </div>
@@ -218,7 +216,7 @@
     </main>
 
     <!-- Footer -->
-    <footer id="contact" class="py-16 bg-text-primary text-white scroll-mt-20">
+    <footer id="contact" class="py-16 bg-black border-t-2 border-white/80 text-white scroll-mt-20">
         <div class="container mx-auto px-6 max-w-3xl text-center">
             <div class="mb-10 section-head anim-on-scroll">
                 <p class="text-xs font-medium uppercase tracking-[0.25em] text-accent-light mb-3 reveal-item">Contact</p>
@@ -289,7 +287,9 @@
     </footer>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="./assets/vendor/gsap.min.js"></script>
+    <script src="./assets/vendor/ScrollTrigger.min.js"></script>
+    <script src="./assets/vendor/lenis.min.js"></script>
     <script src="./src/main.js" defer></script>
 </body>
 </html>

@@ -7,9 +7,19 @@
     @apply bg-glass-bg backdrop-blur-xl border border-glass-border rounded-2xl;
   }
 
+  .manga-panel {
+    @apply relative bg-bg-secondary border-2 border-white/80;
+    box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .halftone {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.6px);
+    background-size: 10px 10px;
+  }
+
   .exp-card {
     @apply glass-card transition-all duration-300 ease-out;
-    @apply hover:shadow-[0_12px_32px_-8px_rgba(153,58,20,0.25)] hover:-translate-y-1;
+    @apply hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6)] hover:-translate-y-1;
   }
 
   .exp-card li {
@@ -32,7 +42,7 @@
 
   .edu-card {
     @apply glass-card p-7 transition-all duration-300 ease-out;
-    @apply hover:shadow-[0_12px_32px_-8px_rgba(153,58,20,0.25)] hover:-translate-y-1;
+    @apply hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6)] hover:-translate-y-1;
   }
 
   .edu-reveal {
@@ -51,7 +61,7 @@
 
   .contact-card {
     @apply flex items-center gap-4 bg-white/5 border border-white/10 rounded-xl px-5 py-4 transition-all duration-300 ease-out;
-    @apply hover:bg-accent hover:border-accent hover:shadow-[0_8px_28px_-6px_rgba(153,58,20,0.6)] hover:-translate-y-1 active:translate-y-0 active:scale-95;
+    @apply hover:bg-white/10 hover:border-white/40 hover:shadow-[0_8px_28px_-6px_rgba(255,255,255,0.3)] hover:-translate-y-1 active:translate-y-0 active:scale-95;
   }
 
   .contact-icon {
@@ -81,7 +91,7 @@
 
   .skill-chip {
     @apply relative overflow-hidden bg-surface text-text-secondary px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-all duration-300 ease-out border border-border;
-    @apply hover:bg-accent hover:text-white hover:border-accent hover:shadow-[0_6px_20px_-4px_rgba(153,58,20,0.5)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
+    @apply hover:bg-accent hover:text-black hover:border-accent hover:shadow-[0_6px_20px_-4px_rgba(255,255,255,0.25)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
   }
 
   .skill-chip::after {
@@ -135,15 +145,6 @@
   .hero-item:nth-child(4) { transition-delay: 0.45s; }
   .hero-item:nth-child(5) { transition-delay: 0.55s; }
 
-  #particles-js {
-    opacity: 0;
-    transition: opacity 1s ease-out;
-  }
-
-  #particles-js.visible {
-    opacity: 1;
-  }
-
   .nav-link {
     @apply relative text-text-secondary px-3 py-2 text-sm font-medium transition-colors duration-200 ease-out;
     @apply hover:text-accent;
@@ -166,8 +167,8 @@
   }
 
   .btn-primary {
-    @apply relative overflow-hidden bg-accent text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 ease-out border border-accent;
-    @apply hover:bg-accent-hover hover:border-accent-hover hover:shadow-[0_6px_24px_-4px_rgba(153,58,20,0.65)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
+    @apply relative overflow-hidden bg-accent text-black px-6 py-3 rounded-lg font-medium transition-all duration-300 ease-out border border-accent;
+    @apply hover:bg-accent-hover hover:border-accent-hover hover:shadow-[0_6px_24px_-4px_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
   }
 
   .btn-primary::after {
@@ -180,7 +181,7 @@
 
   .btn-secondary {
     @apply relative overflow-hidden border border-border text-text-primary px-6 py-3 rounded-lg font-medium transition-all duration-300 ease-out;
-    @apply hover:border-accent hover:text-accent hover:shadow-[0_6px_24px_-4px_rgba(153,58,20,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
+    @apply hover:border-accent hover:text-accent hover:shadow-[0_6px_24px_-4px_rgba(255,255,255,0.2)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
   }
 
   .btn-secondary::after {
@@ -192,8 +193,8 @@
   }
 
   .nav-btn {
-    @apply relative bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ease-out overflow-hidden border border-accent;
-    @apply hover:bg-accent-hover hover:border-accent-hover hover:shadow-[0_6px_24px_-4px_rgba(153,58,20,0.65)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
+    @apply relative bg-accent text-black px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ease-out overflow-hidden border border-accent;
+    @apply hover:bg-accent-hover hover:border-accent-hover hover:shadow-[0_6px_24px_-4px_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
   }
 
   .nav-btn::after {
@@ -207,7 +208,7 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
   }
 
   h1, h2, h3 {
@@ -225,8 +226,7 @@
       transition: none !important;
     }
 
-    .hero-item,
-    #particles-js {
+    .hero-item {
       opacity: 1 !important;
       transform: none !important;
       transition: none !important;

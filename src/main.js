@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  initParticles();
+  initMotion();
   initHamburger();
   initScrollspy();
   initScrollReveal();
@@ -16,12 +16,31 @@ function isLocal() {
   return host === "localhost" || host === "127.0.0.1" || host === "";
 }
 
-function initParticles() {
-  const container = document.getElementById("particles-js");
-  if (!container) return;
-  if (typeof particlesJS === "undefined") return;
+function initMotion() {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  particlesJS.load("particles-js", "./assets/particles.json");
+  if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+  }
+
+  if (reduced || typeof Lenis === "undefined") return;
+
+  const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+  window.__lenis = lenis;
+
+  if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+  } else {
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+  }
 }
 
 function initHamburger() {
@@ -146,7 +165,11 @@ function initSmoothScroll() {
       const target = document.querySelector(targetId);
       if (target) {
         e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth" });
+        if (window.__lenis) {
+          window.__lenis.scrollTo(target, { offset: -72 });
+        } else {
+          target.scrollIntoView({ behavior: "smooth" });
+        }
       }
     });
   });
@@ -328,8 +351,6 @@ function initHeroEntrance() {
   if (reduced) return;
 
   const items = document.querySelectorAll(".hero-item");
-  const particles = document.getElementById("particles-js");
-  if (particles) particles.classList.add("visible");
 
   requestAnimationFrame(() => {
     items.forEach((item) => item.classList.add("visible"));
