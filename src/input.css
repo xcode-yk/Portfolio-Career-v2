@@ -487,3 +487,105 @@
     }
   }
 }
+/* === TIKET 05: EXPERIENCE === */
+@layer utilities {
+
+  /* Journey route: a dashed road line links the chapter's manga panels,
+     echoing the Experience board (fields -> bridge -> night city). */
+  .exp-journey {
+    position: relative;
+  }
+
+  .exp-route {
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 7px;
+    width: 3px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .exp-route-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: top center;
+    background: repeating-linear-gradient(
+      to bottom,
+      #ffffff 0,
+      #ffffff 12px,
+      transparent 12px,
+      transparent 24px
+    );
+  }
+
+  .exp-stop {
+    position: relative;
+    padding-left: 2.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .exp-stop:last-child {
+    margin-bottom: 0;
+  }
+
+  .exp-node {
+    position: absolute;
+    top: 2rem;
+    left: 1px;
+    width: 15px;
+    height: 15px;
+    transform: rotate(45deg);
+    background: #0a0a0a;
+    border: 2px solid #ffffff;
+    z-index: 1;
+  }
+
+  .exp-scene {
+    height: 9rem;
+    overflow: hidden;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .exp-scene img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 768px) {
+    .exp-route {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .exp-stop {
+      width: calc(50% - 2.75rem);
+      padding-left: 0;
+      margin-bottom: 3.5rem;
+    }
+
+    .exp-stop--right {
+      margin-left: auto;
+    }
+
+    .exp-stop--right .exp-panel {
+      box-shadow: -6px 6px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .exp-stop--left .exp-node {
+      left: auto;
+      right: calc(-2.75rem - 7.5px);
+    }
+
+    .exp-stop--right .exp-node {
+      left: calc(-2.75rem - 7.5px);
+    }
+
+    .exp-scene {
+      height: 11rem;
+    }
+  }
+}
