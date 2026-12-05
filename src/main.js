@@ -841,31 +841,107 @@ function initExperienceJourney() {
   section.querySelectorAll(".exp-panel").forEach((panel) => {
     const stop = panel.closest(".exp-stop");
     const fromRight = stop && stop.classList.contains("exp-stop--right");
-    mm.add("(min-width: 768px)", () =>
+    mm.add("(min-width: 768px) and (max-width: 1023px)", () =>
       buildPanelTimeline(panel, { x: fromRight ? 48 : -48, withNode: true })
     );
     mm.add("(max-width: 767px)", () => buildPanelTimeline(panel, { y: 28 }));
   });
 
   // The dashed route draws itself as the reader travels the chapter.
+  // Below the pin breakpoint the route is vertical; at desktop widths
+  // the pin branch below owns the (horizontal) fill instead.
   const journey = section.querySelector(".exp-journey");
   const fill = section.querySelector(".exp-route-fill");
   if (journey && fill) {
-    gsap.fromTo(
-      fill,
-      { scaleY: 0 },
-      {
-        scaleY: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: journey,
-          start: "top 70%",
-          end: "bottom 55%",
-          scrub: 0.4,
-        },
-      }
-    );
+    mm.add("(max-width: 1023px)", () => {
+      const tween = gsap.fromTo(
+        fill,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: journey,
+            start: "top 70%",
+            end: "bottom 55%",
+            scrub: 0.4,
+          },
+        }
+      );
+      return () => {
+        tween.scrollTrigger && tween.scrollTrigger.kill();
+        tween.kill();
+        gsap.set(fill, { clearProps: "transform" });
+      };
+    });
   }
+
+  // Desktop pin panning: the section locks and the journey sweeps
+  // sideways, one stop per viewport-height of scroll. The backdrop
+  // drifts against the sweep; the horizontal route fills with it.
+  mm.add("(min-width: 1024px)", () => {
+    const track = section.querySelector(".exp-journey");
+    if (!track) return;
+    const stops = Array.from(section.querySelectorAll(".exp-stop"));
+    const backdrop = section.querySelector(".exp-backdrop");
+    section.classList.add("exp-pin");
+    if (stops.length) stops[0].classList.add("is-active");
+
+    const pinST = {
+      trigger: section,
+      start: "top top",
+      end: () => "+=" + window.innerHeight * 3,
+      scrub: 0.6,
+    };
+
+    const sweep = gsap.to(track, {
+      x: () => -(track.scrollWidth - section.clientWidth + 96),
+      ease: "none",
+      scrollTrigger: {
+        ...pinST,
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const idx = Math.min(
+            stops.length - 1,
+            Math.round(self.progress * (stops.length - 1))
+          );
+          stops.forEach((s, i) => s.classList.toggle("is-active", i === idx));
+        },
+      },
+    });
+
+    const tweens = [sweep];
+    if (fill) {
+      tweens.push(
+        gsap.fromTo(
+          fill,
+          { scaleX: 0, scaleY: 1 },
+          { scaleX: 1, ease: "none", scrollTrigger: { ...pinST } }
+        )
+      );
+    }
+    if (backdrop) {
+      tweens.push(
+        gsap.fromTo(
+          backdrop,
+          { x: 26 },
+          { x: -26, ease: "none", scrollTrigger: { ...pinST } }
+        )
+      );
+    }
+
+    return () => {
+      tweens.forEach((t) => {
+        t.scrollTrigger && t.scrollTrigger.kill();
+        t.kill();
+      });
+      gsap.set([track, fill, backdrop], { clearProps: "transform" });
+      stops.forEach((s) => s.classList.remove("is-active"));
+      section.classList.remove("exp-pin");
+    };
+  });
 
   ScrollTrigger.refresh();
 }

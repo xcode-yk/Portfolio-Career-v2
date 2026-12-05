@@ -400,20 +400,96 @@
     background: linear-gradient(to bottom, rgba(10, 10, 10, 0.72), rgba(10, 10, 10, 0.58) 45%, rgba(10, 10, 10, 0.8));
   }
 
-  .exp-scene {
+  .exp-backdrop {
     @apply absolute inset-0 overflow-hidden pointer-events-none;
     background-color: #0A0A0A;
     background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
     background-size: 14px 14px;
   }
 
-  .exp-scene img {
+  .exp-backdrop img {
     @apply h-full w-full object-cover;
   }
 
-  .exp-scene-shade {
+  .exp-backdrop-shade {
     @apply absolute inset-0;
     background: linear-gradient(to bottom, rgba(10, 10, 10, 0.82), rgba(10, 10, 10, 0.72) 45%, rgba(10, 10, 10, 0.85));
+  }
+
+  /* Experience pin panning (desktop only, .exp-pin is added by JS
+     when the pin initializes): the journey becomes a horizontal track
+     the pinned scroll sweeps across. Stops rest dimmed and slightly
+     small; the active stop is full and bright. The route turns
+     horizontal above the panels, its fill drawn left to right. */
+  @media (min-width: 1024px) {
+    .exp-pin {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .exp-pin .exp-backdrop {
+      top: -4%;
+      bottom: -4%;
+      height: auto;
+    }
+
+    .exp-pin .exp-journey {
+      display: flex;
+      align-items: stretch;
+      gap: 4rem;
+      width: max-content;
+      padding: 5.5rem 3rem 1rem;
+    }
+
+    .exp-pin .exp-stop {
+      flex: none;
+      width: 56vw;
+      max-width: 620px;
+      margin-bottom: 0;
+      padding-left: 0;
+      opacity: 0.55;
+      transform: scale(0.96);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .exp-pin .exp-stop.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .exp-pin .exp-route {
+      left: 3rem;
+      right: 3rem;
+      top: 1.6rem;
+      bottom: auto;
+      width: auto;
+      height: 3px;
+      transform: none;
+    }
+
+    .exp-pin .exp-route-fill {
+      transform-origin: left center;
+      background: repeating-linear-gradient(
+        to right,
+        #ffffff 0,
+        #ffffff 12px,
+        transparent 12px,
+        transparent 24px
+      );
+    }
+
+    .exp-pin .exp-node {
+      top: 1.6rem;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(45deg);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .exp-pin .exp-stop.is-active .exp-node {
+      background: #ffffff;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.85);
+    }
   }
 
   .skill-chip {
