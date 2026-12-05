@@ -371,6 +371,55 @@ function initHeroVideo() {
     .catch(() => {});
 }
 
+function initSceneVideos() {
+  const videos = document.querySelectorAll("video.scene-video[data-src]");
+  if (!videos.length) return;
+
+  // Reduced motion: the stills stay, the files are never fetched.
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const loadObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const video = entry.target;
+        if (!video.src) {
+          video.src = video.dataset.src;
+          video.load();
+        }
+        loadObserver.unobserve(video);
+      });
+    },
+    { rootMargin: "300px" }
+  );
+
+  const playObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    },
+    { threshold: 0.05 }
+  );
+
+  videos.forEach((video) => {
+    video.addEventListener(
+      "canplay",
+      () => video.classList.add("is-live"),
+      { once: true }
+    );
+    loadObserver.observe(video);
+    playObserver.observe(video);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initSceneVideos);
+
 function initHero() {
   initHeroVideo();
 

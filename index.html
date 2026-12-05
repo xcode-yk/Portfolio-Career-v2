@@ -91,7 +91,8 @@
         <section id="about" class="relative overflow-hidden py-24 scroll-mt-20">
             <!-- Night road scene from the About board, behind the panels -->
             <div class="about-scene" aria-hidden="true">
-                <img class="about-scene-img" src="./assets/about/about-road.webp" alt="" width="680" height="910" loading="lazy">
+                <img class="about-scene-img" src="./assets/about/scene-red-gate.webp" alt="" width="1920" height="1080" loading="lazy">
+                <video class="scene-video about-scene-video" muted loop playsinline preload="none" data-src="./assets/video/about-loop.webm" poster="./assets/about/scene-red-gate.webp"></video>
                 <div class="about-scene-shade"></div>
             </div>
             <div class="container relative z-10 mx-auto px-6">
@@ -153,6 +154,11 @@
         <section id="skills" class="relative overflow-hidden py-20 scroll-mt-20">
             <!-- Screentone backdrop: gives the chapter the same layered
                  depth as the other scenes without a picture -->
+            <div class="skills-scene" aria-hidden="true">
+                <img src="./assets/skills/scene-demon-castle.webp" alt="" width="1920" height="1080" loading="lazy">
+                <video class="scene-video" muted loop playsinline preload="none" data-src="./assets/video/skills-loop.webm" poster="./assets/skills/scene-demon-castle.webp"></video>
+                <div class="skills-scene-shade"></div>
+            </div>
             <div class="skills-bg" aria-hidden="true">
                 <div class="skills-bg-dots"></div>
                 <div class="skills-ring"></div>
@@ -232,8 +238,13 @@
         </section>
 
         <!-- Experience Section -->
-        <section id="experience" class="py-20 scroll-mt-20 overflow-hidden">
-            <div class="container mx-auto px-6">
+        <section id="experience" class="relative py-20 scroll-mt-20 overflow-hidden">
+            <div class="exp-scene" aria-hidden="true">
+                <img src="./assets/experience/scene-jeju-nest.webp" alt="" width="1920" height="1080" loading="lazy">
+                <video class="scene-video" muted loop playsinline preload="none" data-src="./assets/video/experience-loop.webm" poster="./assets/experience/scene-jeju-nest.webp"></video>
+                <div class="exp-scene-shade"></div>
+            </div>
+            <div class="container relative z-10 mx-auto px-6">
                 <div class="max-w-6xl mx-auto">
                     <div class="exp-head chapter-head text-center mb-14"><div class="chapter-focus chapter-focus--center" aria-hidden="true"></div>
                         <p class="text-xs font-medium uppercase tracking-[0.25em] text-accent mb-3">Career</p>
@@ -318,10 +329,10 @@
         <!-- Education & Certification Section -->
         <section id="education" class="relative overflow-hidden py-20 scroll-mt-20">
             <!-- Night-library scene backdrop; portrait cut on mobile -->
-            <picture class="edu-scene" aria-hidden="true">
-                <source media="(max-width: 767px)" srcset="./assets/education/scene-education-portrait.webp" width="1120" height="2240">
-                <img src="./assets/education/scene-education.webp" alt="" width="2736" height="912" loading="lazy">
-            </picture>
+            <div class="edu-scene" aria-hidden="true">
+                <img src="./assets/education/scene-demon-library.webp" alt="" width="1920" height="1080" loading="lazy">
+                <video class="scene-video" muted loop playsinline preload="none" data-src="./assets/video/education-loop.webm" poster="./assets/education/scene-demon-library.webp"></video>
+            </div>
             <div class="edu-shade" aria-hidden="true"></div>
 
             <div class="container relative mx-auto px-6">
@@ -372,12 +383,9 @@
     <footer id="contact" class="relative overflow-hidden bg-black border-t-2 border-white/80 text-white scroll-mt-20">
         <!-- Night-town scene: signal rings spread from one lit rooftop -->
         <div class="contact-scene" aria-hidden="true">
-            <picture>
-                <source media="(max-width: 767px)" srcset="./assets/contact/contact-scene-portrait.webp">
-                <img src="./assets/contact/contact-scene.webp" alt="" loading="lazy">
-            </picture>
+            <img src="./assets/contact/scene-jeju-dawn.webp" alt="" width="1920" height="1080" loading="lazy">
+            <video class="scene-video" muted loop playsinline preload="none" data-src="./assets/video/contact-loop.webm" poster="./assets/contact/scene-jeju-dawn.webp"></video>
             <div class="contact-scene-shade"></div>
-            <span class="contact-scene-jp">夜の町へ</span>
         </div>
 
         <div class="relative z-10 container mx-auto px-6 max-w-3xl py-16 text-center">
