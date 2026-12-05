@@ -432,7 +432,6 @@ function initHero() {
       { to: gsap.quickTo(".hero-layer--mountain", "x", { duration: 0.9, ease: "power3" }), factor: -22 },
       { to: gsap.quickTo(".hero-layer--town", "x", { duration: 0.9, ease: "power3" }), factor: -34 },
       { to: gsap.quickTo(".hero-layer--front", "x", { duration: 0.9, ease: "power3" }), factor: -44 },
-      { to: gsap.quickTo(".hero-character", "x", { duration: 0.9, ease: "power3" }), factor: 20 },
     ];
 
     return {
