@@ -135,7 +135,7 @@
   .hero-scene {
     background-color: #0A0A0A;
     background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
-    background-size: 14px 14px;
+    background-size: 10px 10px;
   }
 
   .hero-layer {
@@ -257,7 +257,7 @@
      scene loads. */
   #education {
     background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
-    background-size: 14px 14px;
+    background-size: 10px 10px;
   }
 
   .edu-scene {
@@ -274,7 +274,7 @@
 
   .edu-shade {
     @apply absolute inset-0 pointer-events-none;
-    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.6) 0%, rgba(10, 10, 10, 0.45) 32%, rgba(10, 10, 10, 0.45) 68%, rgba(10, 10, 10, 0.6) 100%);
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.7) 0%, rgba(10, 10, 10, 0.55) 32%, rgba(10, 10, 10, 0.55) 68%, rgba(10, 10, 10, 0.72) 100%);
   }
 
   /* Cards ride on the shared .manga-panel plate (bg, border, hard
@@ -334,7 +334,7 @@
     @apply absolute inset-0 overflow-hidden;
     background-color: #0A0A0A;
     background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
-    background-size: 14px 14px;
+    background-size: 10px 10px;
   }
 
   .contact-scene img {
@@ -344,7 +344,7 @@
 
   .contact-scene-shade {
     @apply absolute inset-0;
-    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0.35) 40%, rgba(10, 10, 10, 0.88) 100%);
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.65) 0%, rgba(10, 10, 10, 0.48) 40%, rgba(10, 10, 10, 0.9) 100%);
   }
 
   /* Decorative fragment from the Contact board, "to the night town". */
@@ -425,7 +425,7 @@
     @apply absolute inset-0 overflow-hidden pointer-events-none;
     background-color: #0A0A0A;
     background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
-    background-size: 14px 14px;
+    background-size: 10px 10px;
   }
 
   .skills-scene img {
@@ -434,14 +434,14 @@
 
   .skills-scene-shade {
     @apply absolute inset-0;
-    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.72), rgba(10, 10, 10, 0.58) 45%, rgba(10, 10, 10, 0.8));
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.82), rgba(10, 10, 10, 0.7) 45%, rgba(10, 10, 10, 0.88));
   }
 
   .exp-backdrop {
     @apply absolute inset-0 overflow-hidden pointer-events-none;
     background-color: #0A0A0A;
     background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
-    background-size: 14px 14px;
+    background-size: 10px 10px;
   }
 
   .exp-backdrop img {
@@ -450,7 +450,7 @@
 
   .exp-backdrop-shade {
     @apply absolute inset-0;
-    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.82), rgba(10, 10, 10, 0.72) 45%, rgba(10, 10, 10, 0.85));
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.88), rgba(10, 10, 10, 0.8) 45%, rgba(10, 10, 10, 0.9));
   }
 
   /* Experience pin panning (desktop only; .exp-pin comes from JS):
@@ -476,7 +476,7 @@
       align-items: stretch;
       gap: 4rem;
       width: max-content;
-      padding: 5.5rem 3rem 1rem;
+      padding: 3.4rem 3rem 1rem;
     }
 
     .exp-pin .exp-stop {
@@ -498,7 +498,7 @@
     .exp-pin .exp-route {
       left: 3rem;
       right: 3rem;
-      top: 1.6rem;
+      top: 1.15rem;
       bottom: auto;
       width: auto;
       height: 3px;
@@ -517,7 +517,7 @@
     }
 
     .exp-pin .exp-stop .exp-node {
-      top: -3.9rem;
+      top: -2.25rem;
       left: 50%;
       right: auto;
       transform: translate(-50%, -50%) rotate(45deg);
@@ -698,7 +698,7 @@
     @apply absolute inset-0 overflow-hidden pointer-events-none;
     background-color: #0A0A0A;
     background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
-    background-size: 14px 14px;
+    background-size: 10px 10px;
   }
 
   .about-scene-img {
@@ -715,7 +715,7 @@
 
   .about-scene-shade {
     @apply absolute inset-0;
-    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.38), rgba(10, 10, 10, 0.22) 45%, rgba(10, 10, 10, 0.45));
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.55), rgba(10, 10, 10, 0.38) 45%, rgba(10, 10, 10, 0.62));
   }
 }
 
@@ -781,7 +781,7 @@
   .skills-bg-dots {
     @apply absolute inset-0;
     background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1.2px, transparent 1.8px);
-    background-size: 14px 14px;
+    background-size: 10px 10px;
     -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 42%, #000 30%, transparent 78%);
     mask-image: radial-gradient(ellipse 90% 80% at 50% 42%, #000 30%, transparent 78%);
   }
@@ -989,8 +989,8 @@
     z-index: -1;
     transform: translate(10px, 10px) rotate(var(--tilt, 0.6deg));
     border: 2px solid rgba(255, 255, 255, 0.4);
-    background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1.3px, transparent 1.9px);
-    background-size: 9px 9px;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.5px);
+    background-size: 6px 6px;
     transition: transform 0.3s ease;
   }
 
@@ -1078,7 +1078,7 @@
   .edu-scene,
   .contact-scene {
     background-image: linear-gradient(to bottom, rgba(10, 10, 10, 0) 60%, #0a0a0a 96%), radial-gradient(rgba(255, 255, 255, 0.13) 1.2px, transparent 1.8px);
-    background-size: auto, 11px 11px;
+    background-size: auto, 8px 8px;
   }
 }
 

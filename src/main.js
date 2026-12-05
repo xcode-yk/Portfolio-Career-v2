@@ -892,8 +892,14 @@ function initExperienceJourney() {
       scrub: 0.6,
     };
 
+    const sweepDist = () => {
+      const curX = gsap.getProperty(track, "x");
+      const naturalLeft = track.getBoundingClientRect().left - curX;
+      return Math.max(0, track.scrollWidth + naturalLeft - window.innerWidth + 40);
+    };
+
     const sweep = gsap.to(track, {
-      x: () => -(track.scrollWidth - section.clientWidth + 96),
+      x: () => -sweepDist(),
       ease: "none",
       scrollTrigger: {
         ...pinST,
