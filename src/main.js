@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAbout();
   initEducation();
   initImpactFx();
+  initMangaFoundations();
 });
 
 function isLocal() {
@@ -1064,3 +1065,58 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 });
+
+/* === MANGA FOUNDATIONS === */
+// Two print-language layers: focus lines breathing in behind every
+// chapter title, and an inked trace that draws each manga panel's
+// frame as the panel arrives (and undraws when it leaves, like the
+// other bidirectional reveals).
+function initMangaFoundations() {
+  if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  gsap.utils.toArray(".chapter-focus").forEach((el) => {
+    gsap.fromTo(
+      el,
+      { opacity: 0, scale: 0.9 },
+      {
+        opacity: 1,
+        scale: 1,
+        duration: 1.1,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: el.closest(".chapter-head"),
+          start: "top 78%",
+          toggleActions: "play play none reverse",
+        },
+      }
+    );
+  });
+
+  document.querySelectorAll(".manga-panel").forEach((panel) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "panel-frame");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rect.setAttribute("x", "0.8");
+    rect.setAttribute("y", "0.8");
+    rect.setAttribute("width", "98.4");
+    rect.setAttribute("height", "98.4");
+    rect.setAttribute("pathLength", "1");
+    svg.appendChild(rect);
+    panel.appendChild(svg);
+
+    gsap.to(rect, {
+      strokeDashoffset: 0,
+      duration: 1,
+      ease: "power2.inOut",
+      scrollTrigger: {
+        trigger: panel,
+        start: "top 84%",
+        toggleActions: "play play none reverse",
+      },
+    });
+  });
+}

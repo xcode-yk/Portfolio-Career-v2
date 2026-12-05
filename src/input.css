@@ -12,6 +12,66 @@
     box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.85);
   }
 
+  /* Printed-paper grain over the whole page: a fractal-noise tile at
+     whisper opacity, fixed and click-through, so every section reads
+     as ink on paper instead of pixels on glass. */
+  .paper-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+
+  /* Focus lines (shuuchuusen) behind chapter titles: a conic fan of
+     hair-thin ink rays, radially masked so it dissolves at the
+     edges. GSAP breathes it in as the chapter head arrives. */
+  .chapter-head {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .chapter-focus {
+    position: absolute;
+    inset: -45% -12%;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background: repeating-conic-gradient(from -8deg at 16% 58%, rgba(255, 255, 255, 0.12) 0deg 1.1deg, transparent 1.1deg 6.5deg);
+    -webkit-mask-image: radial-gradient(ellipse 62% 88% at 16% 58%, #000 0%, transparent 68%);
+    mask-image: radial-gradient(ellipse 62% 88% at 16% 58%, #000 0%, transparent 68%);
+    transform-origin: 16% 58%;
+  }
+
+  .chapter-focus--center {
+    background: repeating-conic-gradient(from -8deg at 50% 58%, rgba(255, 255, 255, 0.12) 0deg 1.1deg, transparent 1.1deg 6.5deg);
+    -webkit-mask-image: radial-gradient(ellipse 62% 88% at 50% 58%, #000 0%, transparent 68%);
+    mask-image: radial-gradient(ellipse 62% 88% at 50% 58%, #000 0%, transparent 68%);
+    transform-origin: 50% 58%;
+  }
+
+  /* Inked frame trace: an SVG rect injected by JS traces each manga
+     panel's border as the panel arrives, like a ruler inking the
+     frame. Rests invisible (dashoffset 1) until GSAP draws it. */
+  .panel-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .panel-frame rect {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
   /* Card touch/hover, one language for every chapter's panels: the
      hard offset shadow grows and the frame brightens, like the panel
      lifting off the printed page. Shadow only (no transform) so it
