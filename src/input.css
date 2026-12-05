@@ -424,8 +424,8 @@
   .skills-scene {
     @apply absolute inset-0 overflow-hidden pointer-events-none;
     background-color: #0A0A0A;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
-    background-size: 10px 10px;
+    background-image: linear-gradient(to bottom, rgba(10, 10, 10, 0) 30%, rgba(10, 10, 10, 0.55) 72%, #0a0a0a 100%), radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
+    background-size: auto, 10px 10px;
   }
 
   .skills-scene img {
@@ -440,8 +440,8 @@
   .exp-backdrop {
     @apply absolute inset-0 overflow-hidden pointer-events-none;
     background-color: #0A0A0A;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
-    background-size: 10px 10px;
+    background-image: linear-gradient(to bottom, rgba(10, 10, 10, 0) 30%, rgba(10, 10, 10, 0.55) 72%, #0a0a0a 100%), radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.8px);
+    background-size: auto, 10px 10px;
   }
 
   .exp-backdrop img {
@@ -988,9 +988,10 @@
     inset: 0;
     z-index: -1;
     transform: translate(10px, 10px) rotate(var(--tilt, 0.6deg));
-    border: 2px solid rgba(255, 255, 255, 0.4);
     background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.5px);
     background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(to bottom right, transparent 4%, rgba(0, 0, 0, 0.5) 46%, #000 78%);
+    mask-image: linear-gradient(to bottom right, transparent 4%, rgba(0, 0, 0, 0.5) 46%, #000 78%);
     transition: transform 0.3s ease;
   }
 
@@ -1039,6 +1040,45 @@
     color: rgba(255, 255, 255, 0.5);
     pointer-events: none;
   }
+
+  .panel-frame rect.frame-inner {
+    stroke-width: 1.1;
+    opacity: 0.7;
+  }
+
+  .contact-card {
+    position: relative;
+  }
+
+  .manga-panel h3,
+  .contact-card h3 {
+    display: inline-block;
+    background: #ffffff;
+    color: #0a0a0a;
+    padding: 0.18em 0.55em;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.85);
+    transform: rotate(calc(var(--tilt, 0.6deg) * -1.3));
+  }
+
+  .manga-panel h3 svg,
+  .contact-card h3 svg {
+    color: #0a0a0a;
+  }
+
+  .exp-scene {
+    position: relative;
+  }
+
+  .exp-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.6px);
+    background-size: 7px 7px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 35%, #000 95%);
+    mask-image: linear-gradient(to bottom, transparent 35%, #000 95%);
+  }
 }
 
 /* === MANGA PRESENCE 08: CHAPTER DECORATION ===
@@ -1077,7 +1117,7 @@
   .about-scene,
   .edu-scene,
   .contact-scene {
-    background-image: linear-gradient(to bottom, rgba(10, 10, 10, 0) 60%, #0a0a0a 96%), radial-gradient(rgba(255, 255, 255, 0.13) 1.2px, transparent 1.8px);
+    background-image: linear-gradient(to bottom, rgba(10, 10, 10, 0) 30%, rgba(10, 10, 10, 0.55) 68%, #0a0a0a 100%), radial-gradient(rgba(255, 255, 255, 0.13) 1.2px, transparent 1.8px);
     background-size: auto, 8px 8px;
   }
 }

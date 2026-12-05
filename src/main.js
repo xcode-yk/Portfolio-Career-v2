@@ -1254,7 +1254,7 @@ function initMangaFoundations() {
     );
   });
 
-  document.querySelectorAll(".manga-panel").forEach((panel) => {
+  document.querySelectorAll(".manga-panel, .contact-card").forEach((panel) => {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "panel-frame");
     svg.setAttribute("viewBox", "0 0 100 100");
@@ -1267,6 +1267,14 @@ function initMangaFoundations() {
     rect.setAttribute("height", "98.4");
     rect.setAttribute("pathLength", "1");
     svg.appendChild(rect);
+    const inner = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    inner.setAttribute("class", "frame-inner");
+    inner.setAttribute("x", "3.2");
+    inner.setAttribute("y", "3.2");
+    inner.setAttribute("width", "93.6");
+    inner.setAttribute("height", "93.6");
+    inner.setAttribute("pathLength", "1");
+    svg.appendChild(inner);
     const rays = document.createElementNS("http://www.w3.org/2000/svg", "g");
     rays.setAttribute("class", "frame-rays");
     [[-34, -4], [-28, -14], [-18, -24], [-6, -30], [6, -28], [16, -20]].forEach(([rx, ry]) => {
@@ -1280,15 +1288,23 @@ function initMangaFoundations() {
     svg.appendChild(rays);
     panel.appendChild(svg);
 
+    const frameST = {
+      trigger: panel,
+      start: "top 84%",
+      toggleActions: "play play none reverse",
+    };
     gsap.to(rect, {
       strokeDashoffset: 0,
       duration: 1,
       ease: "power2.inOut",
-      scrollTrigger: {
-        trigger: panel,
-        start: "top 84%",
-        toggleActions: "play play none reverse",
-      },
+      scrollTrigger: frameST,
+    });
+    gsap.to(inner, {
+      strokeDashoffset: 0,
+      duration: 1,
+      delay: 0.15,
+      ease: "power2.inOut",
+      scrollTrigger: frameST,
     });
   });
 }
