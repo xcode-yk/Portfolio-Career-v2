@@ -263,13 +263,23 @@ function initElementPicker() {
   });
 }
 
+/* === TIKET 07: CONTACT === */
 function initContactForm() {
   const form = document.getElementById("contact-form");
   if (!form) return;
   const status = document.getElementById("cf-status");
+  let sending = false;
+
+  function showStatus(message, success) {
+    status.textContent = message;
+    status.classList.toggle("text-sage", success);
+    status.classList.toggle("text-coral", !success);
+    status.classList.remove("hidden");
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (sending) return;
     const btn = form.querySelector('button[type="submit"]');
     const original = btn.textContent;
 
@@ -278,14 +288,17 @@ function initContactForm() {
 
     const email = (payload.email || "").trim().toLowerCase();
     if (!email.endsWith("@gmail.com")) {
-      status.textContent = "Only Gmail addresses are accepted.";
-      status.classList.remove("hidden", "text-sage");
-      status.classList.add("text-coral");
+      showStatus(
+        "Only Gmail addresses are accepted. Please use a Gmail address, or reach me on WhatsApp instead.",
+        false
+      );
       return;
     }
 
+    sending = true;
     btn.disabled = true;
     btn.textContent = "Sending...";
+    status.textContent = "";
     status.classList.add("hidden");
 
     try {
@@ -294,22 +307,32 @@ function initContactForm() {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
       });
+      const result = await res.json().catch(() => null);
+      // FormSubmit answers HTTP 200 even when it refuses a submission
+      // (for example before the form is activated). Its JSON body carries
+      // the real verdict in `success`, so res.ok alone is not proof.
+      const delivered =
+        res.ok && result && (result.success === "true" || result.success === true);
 
-      if (res.ok) {
+      if (delivered) {
         form.reset();
-        status.textContent = "Message sent successfully. I'll get back to you soon.";
-        status.classList.remove("hidden", "text-coral");
-        status.classList.add("text-sage");
+        showStatus("Message sent successfully. I'll get back to you soon.", true);
       } else {
-        status.textContent = "Something went wrong. Please try again.";
-        status.classList.remove("hidden", "text-sage");
-        status.classList.add("text-coral");
+        if (result && result.message) {
+          console.warn("[contact-form] FormSubmit refused the submission:", result.message);
+        }
+        showStatus(
+          "Your message could not be sent, so it was not delivered. Please try again, or reach me on WhatsApp or by email.",
+          false
+        );
       }
     } catch (err) {
-      status.textContent = "Network error. Please try again.";
-      status.classList.remove("hidden", "text-sage");
-      status.classList.add("text-coral");
+      showStatus(
+        "Network error, so your message was not sent. Please check your connection and try again.",
+        false
+      );
     } finally {
+      sending = false;
       btn.disabled = false;
       btn.textContent = original;
     }

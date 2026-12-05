@@ -238,6 +238,31 @@
     @apply focus:border-accent focus:bg-white/10;
   }
 
+  /* === TIKET 07: CONTACT === */
+  /* Final chapter backdrop: the night-town scene sits still behind the
+     closing panel (the hero owns the motion). The shade deepens toward
+     the bottom so the panel, form and credits stay readable over ink. */
+  .contact-scene {
+    @apply absolute inset-0 overflow-hidden;
+  }
+
+  .contact-scene img {
+    @apply h-full w-full object-cover;
+    object-position: center 40%;
+  }
+
+  .contact-scene-shade {
+    @apply absolute inset-0;
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0.35) 40%, rgba(10, 10, 10, 0.88) 100%);
+  }
+
+  /* Decorative fragment from the Contact board, "to the night town". */
+  .contact-scene-jp {
+    @apply absolute bottom-6 right-5 hidden text-sm text-white/40 md:block;
+    letter-spacing: 0.5em;
+    writing-mode: vertical-rl;
+  }
+
   .skill-chip {
     @apply relative overflow-hidden bg-surface text-text-secondary px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-all duration-300 ease-out border border-border;
     @apply hover:bg-accent hover:text-black hover:border-accent hover:shadow-[0_6px_20px_-4px_rgba(255,255,255,0.25)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
