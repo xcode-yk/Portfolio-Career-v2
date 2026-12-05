@@ -12,6 +12,56 @@
     box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.85);
   }
 
+  /* Card touch/hover, one language for every chapter's panels: the
+     hard offset shadow grows and the frame brightens, like the panel
+     lifting off the printed page. Shadow only (no transform) so it
+     never fights the GSAP reveals on the same elements. On touch
+     devices the .card-touch class (added by JS on pointerdown) plays
+     the same state, since touch has no hover. */
+  .about-panel,
+  .skill-panel,
+  .exp-panel {
+    transition: box-shadow 0.3s ease-out, border-color 0.3s ease-out;
+  }
+
+  .about-panel:hover,
+  .about-panel.card-touch,
+  .skill-panel:hover,
+  .skill-panel.card-touch,
+  .exp-panel:hover,
+  .exp-panel.card-touch {
+    border-color: #fff;
+    box-shadow: 12px 12px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .exp-stop--right .exp-panel:hover,
+  .exp-stop--right .exp-panel.card-touch {
+    box-shadow: -12px 12px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .contact-card.card-touch {
+    transform: translateY(-0.25rem);
+    border-color: rgba(255, 255, 255, 0.4);
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 28px -6px rgba(255, 255, 255, 0.3);
+  }
+
+  .contact-card.card-touch .contact-icon {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .contact-card.card-touch .contact-hint {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-panel,
+    .skill-panel,
+    .exp-panel {
+      transition: none;
+    }
+  }
+
   .halftone {
     background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.6px);
     background-size: 10px 10px;
@@ -231,8 +281,10 @@
     transition: box-shadow 0.3s ease-out;
   }
 
-  .edu-panel:hover {
-    box-shadow: 10px 10px 0 rgba(255, 255, 255, 0.85);
+  .edu-panel:hover,
+  .edu-panel.card-touch {
+    border-color: #fff;
+    box-shadow: 12px 12px 0 rgba(255, 255, 255, 0.9);
   }
 
   .edu-status {

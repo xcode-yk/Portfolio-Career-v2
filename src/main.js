@@ -1029,3 +1029,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+/* === CARD TOUCH === */
+// Cards get their lift from :hover on desktop; on touch devices a
+// tap adds .card-touch for a beat so the same shadow-grow state
+// plays under the finger before any tap action follows.
+document.addEventListener("DOMContentLoaded", () => {
+  document
+    .querySelectorAll(".about-panel, .skill-panel, .exp-panel, .edu-panel, .contact-card")
+    .forEach((card) => {
+      card.addEventListener("pointerdown", () => {
+        card.classList.add("card-touch");
+        window.setTimeout(() => card.classList.remove("card-touch"), 600);
+      });
+    });
+});
