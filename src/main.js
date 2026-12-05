@@ -396,6 +396,64 @@ function initHeroVideo() {
   tryTier(0);
 }
 
+function initSceneVideos() {
+  const videos = document.querySelectorAll("video.scene-video[data-src]");
+  if (!videos.length) return;
+
+  // Reduced motion: the stills stay, the files are never fetched.
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Two tiers: sharp for desktop, light for small screens / data saver.
+  const small =
+    window.matchMedia("(max-width: 820px)").matches ||
+    (navigator.connection && navigator.connection.saveData);
+
+  const loadObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const video = entry.target;
+        if (!video.src) {
+          video.src =
+            small && video.dataset.srcSm ? video.dataset.srcSm : video.dataset.src;
+          video.load();
+        }
+        loadObserver.unobserve(video);
+      });
+    },
+    { rootMargin: "800px" }
+  );
+
+  // The alive zone extends past the viewport edges, so a video is
+  // already playing before its chapter arrives and keeps playing
+  // while the seam to the next chapter crosses the screen.
+  const playObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    },
+    { rootMargin: "120px" }
+  );
+
+  videos.forEach((video) => {
+    video.addEventListener(
+      "canplay",
+      () => video.classList.add("is-live"),
+      { once: true }
+    );
+    loadObserver.observe(video);
+    playObserver.observe(video);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initSceneVideos);
+
 function initHero() {
   initHeroVideo();
 
