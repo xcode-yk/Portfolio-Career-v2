@@ -217,49 +217,6 @@
     backdrop-filter: blur(3px);
   }
 
-  /* Pencil sketch on white paper: invert turns the paper black and the
-     pencil lines white, then screen blend drops the black so only the
-     white line art sits on the scene. A radial vignette mask fades every
-     paper edge, not just the bottom cut. */
-  /* Dark halo plate behind the character: a local pool of darkness
-     on the right side of the scene, so the sketch reads as a figure
-     standing in front of the town instead of dissolving into it. */
-  .hero-character-halo {
-    @apply absolute bottom-0 pointer-events-none;
-    right: -6%;
-    z-index: 9;
-    width: 62%;
-    height: 78%;
-    background: radial-gradient(ellipse 68% 72% at 58% 62%, rgba(4, 4, 4, 0.7) 0%, rgba(4, 4, 4, 0.4) 55%, rgba(4, 4, 4, 0) 78%);
-  }
-
-  .hero-character {
-    @apply absolute bottom-0 pointer-events-none select-none;
-    right: -8%;
-    z-index: 10;
-    height: 36%;
-    filter: invert(1) contrast(1.3) brightness(1.04) drop-shadow(0 0 24px rgba(0, 0, 0, 0.9));
-    mix-blend-mode: screen;
-    -webkit-mask-image: radial-gradient(ellipse 78% 88% at 55% 45%, #000 62%, transparent 97%);
-    mask-image: radial-gradient(ellipse 78% 88% at 55% 45%, #000 62%, transparent 97%);
-    will-change: transform;
-  }
-
-  @media (min-width: 768px) {
-    .hero-character {
-      right: 2%;
-      height: 48%;
-    }
-  }
-
-  /* The scroll cue stands alone at the scene's feet now: small,
-     centred, with a soft pool of darkness painted by the scene's own
-     bottom gradient rather than a strip of extra artwork. */
-  .hero-scroll-cue {
-    @apply absolute inset-x-0 bottom-5 z-20 flex flex-col items-center gap-1 text-text-primary;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.98), 0 1px 5px rgba(0, 0, 0, 0.98);
-  }
-
   .exp-card {
     @apply glass-card transition-all duration-300 ease-out;
     @apply hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6)] hover:-translate-y-1;
