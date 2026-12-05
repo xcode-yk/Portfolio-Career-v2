@@ -170,26 +170,74 @@
         <!-- Skills Section -->
         <section id="skills" class="py-20 scroll-mt-20">
             <div class="container mx-auto px-6">
-                <div class="max-w-3xl mx-auto glass-card p-8 md:p-12 anim-on-scroll">
-                    <div class="text-center mb-8 section-head anim-on-scroll">
-                        <p class="text-xs font-medium uppercase tracking-[0.25em] text-accent mb-3 reveal-item">Expertise</p>
-                        <h2 class="text-3xl md:text-4xl font-bold text-text-primary reveal-item">Core <span class="text-accent italic">Skills</span></h2>
-                        <div class="w-16 h-0.5 bg-accent rounded-full mx-auto mt-4 reveal-item"></div>
+                <div class="max-w-5xl mx-auto">
+                    <div class="skills-reveal mb-10 md:mb-12">
+                        <p class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-text-secondary">
+                            <span class="inline-block h-2 w-2 rotate-45 bg-accent" aria-hidden="true"></span>
+                            Chapter 02
+                            <span class="text-text-secondary/50" aria-hidden="true">スキル</span>
+                        </p>
+                        <h2 class="font-display uppercase text-5xl md:text-6xl text-text-primary mt-3">Skills</h2>
+                        <div class="mt-5 h-0.5 w-24 bg-accent"></div>
                     </div>
-                    <div class="flex flex-wrap justify-center gap-3">
-                        <span class="skill-chip">Computer &amp; Network Engineering</span>
-                        <span class="skill-chip">Basic MikroTik</span>
-                        <span class="skill-chip">Router Configuration</span>
-                        <span class="skill-chip">LAN</span>
-                        <span class="skill-chip">FTTX Networks</span>
-                        <span class="skill-chip">ONT</span>
-                        <span class="skill-chip">OTDR</span>
-                        <span class="skill-chip">Ping, Tracert, IP Configuration</span>
-                        <span class="skill-chip">Network Troubleshooting</span>
-                        <span class="skill-chip">Problem Solving</span>
-                        <span class="skill-chip">Teamwork</span>
-                        <span class="skill-chip">Communication</span>
-                        <span class="skill-chip">English</span>
+
+                    <div class="grid gap-8 lg:grid-cols-5">
+                        <!-- Core Network Skills -->
+                        <article class="manga-panel skill-panel skills-reveal lg:col-span-3">
+                            <div class="skill-panel-head">
+                                <span class="skill-panel-icon" aria-hidden="true">
+                                    <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="6" rx="1"/><rect x="2.5" y="15.5" width="6" height="6" rx="1"/><rect x="15.5" y="15.5" width="6" height="6" rx="1"/><path d="M12 8.5V12"/><path d="M5.5 15.5V12h13v3.5"/></svg>
+                                </span>
+                                <h3>Core Network Skills</h3>
+                            </div>
+                            <ul class="skill-list sm:grid sm:grid-cols-2 sm:gap-x-8">
+                                <li><span class="skill-marker" aria-hidden="true"></span>Computer &amp; Network Engineering</li>
+                                <li><span class="skill-marker" aria-hidden="true"></span>FTTX Networks</li>
+                                <li><span class="skill-marker" aria-hidden="true"></span>LAN</li>
+                                <li><span class="skill-marker" aria-hidden="true"></span>Router Configuration</li>
+                                <li><span class="skill-marker" aria-hidden="true"></span>Basic MikroTik</li>
+                                <li><span class="skill-marker" aria-hidden="true"></span>Network Troubleshooting</li>
+                                <li><span class="skill-marker" aria-hidden="true"></span>Ping/Tracert/IP Configuration</li>
+                            </ul>
+                        </article>
+
+                        <div class="flex flex-col gap-8 lg:col-span-2">
+                            <!-- Field Tools & Equipment -->
+                            <article class="manga-panel skill-panel skills-reveal">
+                                <div class="skill-panel-head">
+                                    <span class="skill-panel-icon" aria-hidden="true">
+                                        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                                    </span>
+                                    <h3>Field Tools &amp; Equipment</h3>
+                                </div>
+                                <div class="relative grid grid-cols-2 gap-3">
+                                    <div class="skill-tool">
+                                        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="11" rx="1.5"/><path d="M6.5 16.5h.01M10 16.5h.01"/><path d="M12 9V5.5"/><path d="M8.5 3.5a5 5 0 0 1 7 0"/></svg>
+                                        <span class="font-display text-2xl tracking-wider">ONT</span>
+                                    </div>
+                                    <div class="skill-tool">
+                                        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="M5.5 12h3l1.8-4 3 7 1.8-3h3.4"/></svg>
+                                        <span class="font-display text-2xl tracking-wider">OTDR</span>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Professional Skills -->
+                            <article class="manga-panel skill-panel skills-reveal">
+                                <div class="skill-panel-head">
+                                    <span class="skill-panel-icon" aria-hidden="true">
+                                        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    </span>
+                                    <h3>Professional Skills</h3>
+                                </div>
+                                <ul class="skill-list">
+                                    <li><span class="skill-marker" aria-hidden="true"></span>Problem Solving</li>
+                                    <li><span class="skill-marker" aria-hidden="true"></span>Teamwork</li>
+                                    <li><span class="skill-marker" aria-hidden="true"></span>Communication</li>
+                                    <li><span class="skill-marker" aria-hidden="true"></span>English</li>
+                                </ul>
+                            </article>
+                        </div>
                     </div>
                 </div>
             </div>
