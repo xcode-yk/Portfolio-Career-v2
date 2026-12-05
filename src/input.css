@@ -1113,3 +1113,41 @@
     mask-image: linear-gradient(to bottom, #000, transparent 34%);
   }
 }
+
+/* === MANGA PRESENCE 09: SPEECH BALLOONS ===
+   Chapter openers speak from inside a manga balloon: white oval,
+   thick ink outline, small tail. The words inside are unchanged —
+   only the container is manga. */
+@layer utilities {
+  .balloon {
+    display: inline-block;
+    position: relative;
+    background: #ffffff;
+    color: #0a0a0a;
+    border: 3px solid #0a0a0a;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    padding: 0.45rem 1.05rem;
+  }
+
+  .balloon::after {
+    content: "";
+    position: absolute;
+    left: 2.1rem;
+    bottom: -8px;
+    width: 14px;
+    height: 14px;
+    background: #ffffff;
+    border-right: 3px solid #0a0a0a;
+    border-bottom: 3px solid #0a0a0a;
+    transform: rotate(45deg);
+  }
+
+  .balloon span {
+    color: #0a0a0a;
+  }
+
+  .balloon .bg-accent {
+    background-color: #0a0a0a;
+  }
+}
