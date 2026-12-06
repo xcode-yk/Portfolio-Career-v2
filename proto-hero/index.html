@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.1 — Welcome to Hero (Push-In)</title>
+<title>Prototype v1.2 — Welcome to Hero (Ink Splash)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -11,15 +11,9 @@
   body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #f4f4f4; }
 
   .stage { position: fixed; inset: 0; overflow: hidden; }
-  .stage.shake { animation: shake .38s linear; }
-  @keyframes shake {
-    0%, 100% { transform: translate(0, 0); }
-    18% { transform: translate(-7px, 3px); }
-    36% { transform: translate(6px, -4px); }
-    54% { transform: translate(-4px, -2px); }
-    72% { transform: translate(3px, 2px); }
-  }
 
+  /* Scene layers: only transform + opacity animate (smoothness rule).
+     Blur lives on its own layer and fades by opacity — the filter itself never animates. */
   .bg { position: absolute; inset: -4%; background-position: center; background-size: cover; background-repeat: no-repeat; will-change: transform, opacity; }
   .bgOut {
     background-image: url("village-in.webp");
@@ -53,23 +47,23 @@
   .press { font-size: clamp(12px, 1.6vw, 15px); letter-spacing: .38em; text-transform: uppercase; color: #e8e8e8; animation: blink 1.15s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
-  /* Sakuga (all code: SVG + CSS) */
-  .sakuga { position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0; }
-  .stage.sakuga-on .sakuga { opacity: 1; }
-  .sakuga svg { width: 100%; height: 100%; display: block; }
-  .flash { position: absolute; inset: 0; background: #f4f4f4; opacity: 0; z-index: 9; pointer-events: none; }
-  .stage.sakuga-on .flash { animation: flashAnim .55s steps(1) both; }
-  @keyframes flashAnim {
-    0% { opacity: 0; } 12% { opacity: .95; } 24% { opacity: 0; }
-    38% { opacity: .8; } 52% { opacity: 0; } 100% { opacity: 0; }
+  /* Ink splash (all code: one SVG blot + droplet elements, transform/opacity only) */
+  .ink { position: absolute; inset: 0; z-index: 8; pointer-events: none; visibility: hidden; }
+  .stage.ink-on .ink { visibility: visible; }
+  .ink svg { width: 100%; height: 100%; display: block; }
+  .ink .drop {
+    position: absolute; left: 50%; top: 50%; border-radius: 50%;
+    background: #060606; opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(1);
   }
-  .sfx { position: absolute; left: 57%; top: 37%; transform: translate(-50%, -50%) rotate(-5deg) scale(.6); z-index: 10;
-    font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(52px, 10vw, 120px); color: #fff;
-    text-shadow: 5px 5px 0 #000; opacity: 0; pointer-events: none; }
-  .stage.sakuga-on .sfx { animation: sfxPop .55s ease-out both; }
-  @keyframes sfxPop { 0% { opacity: 0; transform: translate(-50%,-50%) rotate(-5deg) scale(.5); } 30% { opacity: 1; transform: translate(-50%,-50%) rotate(-5deg) scale(1.12); } 55% { transform: translate(-50%,-50%) rotate(-5deg) scale(1); } 100% { opacity: 1; transform: translate(-50%,-50%) rotate(-5deg) scale(1.02); } }
+  .stage.ink-on .ink .drop {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--d)) scale(.25);
+    transition: transform .62s cubic-bezier(.16, .84, .3, 1), opacity .5s ease .3s;
+  }
+  .stage.ink-open .ink .drop { opacity: 0; }
 
-  /* Hero content */
+  /* Hero content: centered in the frame */
   .hero { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 22px; pointer-events: none; }
   .hero .fade { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
   .stage.hero .hero .fade { opacity: 1; transform: none; }
@@ -103,9 +97,11 @@
       <p class="press">— Press Enter —</p>
     </div>
 
-    <div class="sakuga" aria-hidden="true"><svg id="sakugaSvg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice"></svg></div>
-    <div class="flash" aria-hidden="true"></div>
-    <div class="sfx" aria-hidden="true">ドン!</div>
+    <div class="ink" id="ink" aria-hidden="true">
+      <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+        <path id="inkBlot" fill="#060606" fill-rule="evenodd" d=""/>
+      </svg>
+    </div>
   </div>
   <button class="replay" id="replay">↺ PUTAR ULANG</button>
 
@@ -113,54 +109,80 @@
   const stage = document.getElementById("stage");
   const typed = document.getElementById("typed");
   const caret = document.getElementById("caret");
+  const blot = document.getElementById("inkBlot");
   const TAGLINE = "A Network Operation Engineer from Klaten. Four years of fiber, faults, and field work — keeping an ISP network, and the people on it, connected.";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let running = false, typedTimer = null;
+  let running = false, typedTimer = null, inkRaf = null;
 
-  // Build the sakuga burst from code: radiating speed lines, impact rings, ink blobs.
-  (function buildSakuga() {
-    const svg = document.getElementById("sakugaSvg");
-    const NS = "http://www.w3.org/2000/svg";
-    const cx = 500, cy = 300;
-    const mk = (name, attrs) => { const el = document.createElementNS(NS, name); for (const k in attrs) el.setAttribute(k, attrs[k]); svg.appendChild(el); return el; };
-    for (let i = 0; i < 42; i++) {
-      const a = (i / 42) * Math.PI * 2 + (Math.random() - .5) * .12;
-      const r1 = 46 + Math.random() * 30, r2 = 430 + Math.random() * 260;
-      const line = mk("line", { x1: cx + Math.cos(a) * r1, y1: cy + Math.sin(a) * r1, x2: cx + Math.cos(a) * r2, y2: cy + Math.sin(a) * r2, stroke: "#f4f4f4", "stroke-width": 2 + Math.random() * 3.4, "stroke-linecap": "round" });
-      line.style.transformOrigin = cx + "px " + cy + "px";
-      line.style.transform = "scale(.2)";
-      line.style.transition = "transform .34s cubic-bezier(.16,.84,.3,1)";
-      line.classList.add("ray");
+  // Irregular ink-blot outline (unit radii around the centre), drawn from code.
+  const CX = 500, CY = 300, BLOT_POINTS = [];
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    let r = 55 + Math.random() * 45;
+    if (i % 4 === 1) r *= 1.7; // splatter spikes
+    BLOT_POINTS.push({ a, r });
+  }
+  function smoothClosed(pts) {
+    const n = pts.length;
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const s = mid(pts[n - 1], pts[0]);
+    let d = `M${s[0].toFixed(1)},${s[1].toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], m = mid(p, pts[(i + 1) % n]);
+      d += `Q${p[0].toFixed(1)},${p[1].toFixed(1)} ${m[0].toFixed(1)},${m[1].toFixed(1)}`;
     }
-    [58, 96].forEach((r, i) => {
-      const ring = mk("circle", { cx, cy, r, fill: "none", stroke: "#f4f4f4", "stroke-width": i ? 3 : 6 });
-      ring.style.transformOrigin = cx + "px " + cy + "px";
-      ring.style.transform = "scale(.3)";
-      ring.style.transition = "transform .5s cubic-bezier(.16,.84,.3,1) " + (i * 60) + "ms, opacity .5s ease";
-      ring.classList.add("ring");
-    });
-    for (let i = 0; i < 9; i++) {
-      const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 150;
-      const b = mk("ellipse", { cx: cx + Math.cos(a) * d, cy: cy + Math.sin(a) * d, rx: 5 + Math.random() * 11, ry: 3 + Math.random() * 6, fill: "#f4f4f4", transform: `rotate(${a * 57.3} ${cx + Math.cos(a) * d} ${cy + Math.sin(a) * d})` });
-      b.style.opacity = "0";
-      b.style.transition = "opacity .18s ease .05s";
-      b.classList.add("blob");
+    return d + "Z";
+  }
+  function blotPath(grow, holeScale) {
+    const pts = BLOT_POINTS.map((p) => [CX + Math.cos(p.a) * p.r * grow, CY + Math.sin(p.a) * p.r * grow]);
+    let d = smoothClosed(pts);
+    if (holeScale > 0) {
+      const hp = BLOT_POINTS.map((p) => [CX + Math.cos(p.a) * p.r * holeScale, CY + Math.sin(p.a) * p.r * holeScale]);
+      d += smoothClosed(hp);
     }
-    const core = mk("circle", { cx, cy, r: 17, fill: "#f4f4f4" });
-    core.style.transformOrigin = cx + "px " + cy + "px";
-    core.style.transform = "scale(.4)";
-    core.style.transition = "transform .3s ease-out";
-    core.classList.add("core");
+    return d;
+  }
+
+  // Droplets that fly out with the splash.
+  (function buildDrops() {
+    const box = document.getElementById("ink");
+    for (let i = 0; i < 12; i++) {
+      const el = document.createElement("i");
+      el.className = "drop";
+      const size = 6 + Math.random() * 15;
+      el.style.width = size + "px";
+      el.style.height = size * (0.6 + Math.random() * 0.5) + "px";
+      el.style.setProperty("--a", Math.round(Math.random() * 360) + "deg");
+      el.style.setProperty("--d", Math.round(120 + Math.random() * 260) + "px");
+      box.appendChild(el);
+    }
   })();
 
-  function fireSakuga() {
-    stage.classList.add("sakuga-on");
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      stage.querySelectorAll(".ray").forEach((el) => el.style.transform = "scale(1)");
-      stage.querySelectorAll(".ring").forEach((el) => { el.style.transform = "scale(2.6)"; el.style.opacity = "0"; });
-      stage.querySelectorAll(".blob").forEach((el) => el.style.opacity = "1");
-      stage.querySelectorAll(".core").forEach((el) => el.style.transform = "scale(1.25)");
-    }));
+  function playInk() {
+    stage.classList.add("ink-on");
+    const T_GROW = 320, T_HOLD = 130, T_OPEN = 950;
+    const T1 = T_GROW, T2 = T_GROW + T_HOLD, T3 = T2 + T_OPEN;
+    const t0 = performance.now();
+    const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+    const easeInOut = (x) => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    function frame(now) {
+      const t = now - t0;
+      if (t < T1) {
+        blot.setAttribute("d", blotPath(0.2 + easeOut(t / T_GROW) * 8.2, 0));
+      } else if (t < T2) {
+        blot.setAttribute("d", blotPath(8.4, 0));
+        stage.classList.add("ink-open");
+      } else if (t < T3) {
+        blot.setAttribute("d", blotPath(8.4, easeInOut((t - T2) / T_OPEN) * 9.2));
+      } else {
+        stage.classList.remove("ink-on", "ink-open");
+        blot.setAttribute("d", "");
+        inkRaf = null;
+        return;
+      }
+      inkRaf = requestAnimationFrame(frame);
+    }
+    inkRaf = requestAnimationFrame(frame);
   }
 
   function typeTagline() {
@@ -183,29 +205,24 @@
       return;
     }
     stage.classList.remove("state-welcome");
-    fireSakuga();
-    stage.classList.add("shake");
-    setTimeout(() => {
-      stage.classList.remove("sakuga-on", "shake");
-      stage.classList.add("pushin");
-    }, 580);
+    playInk();
+    setTimeout(() => stage.classList.add("pushin"), 330);
     setTimeout(() => {
       stage.classList.remove("pushin");
       stage.classList.add("hero");
-    }, 1500);
-    setTimeout(typeTagline, 2450);
-    setTimeout(() => { running = false; }, 2700);
+    }, 1830);
+    setTimeout(typeTagline, 2780);
+    setTimeout(() => { running = false; }, 3050);
   }
 
   function reset() {
     clearInterval(typedTimer);
+    if (inkRaf) cancelAnimationFrame(inkRaf);
+    inkRaf = null;
+    blot.setAttribute("d", "");
     typed.textContent = "";
     caret.style.display = "none";
-    stage.classList.remove("hero", "pushin", "sakuga-on", "shake");
-    stage.querySelectorAll(".ray").forEach((el) => el.style.transform = "scale(.2)");
-    stage.querySelectorAll(".ring").forEach((el) => { el.style.transform = "scale(.3)"; el.style.opacity = "1"; });
-    stage.querySelectorAll(".blob").forEach((el) => el.style.opacity = "0");
-    stage.querySelectorAll(".core").forEach((el) => el.style.transform = "scale(.4)");
+    stage.classList.remove("hero", "pushin", "ink-on", "ink-open");
     stage.classList.add("state-welcome");
     running = false;
   }
