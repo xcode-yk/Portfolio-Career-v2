@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototipe Peta Besar — Experience</title>
+<style>
+  @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; background: #060606; color: #ececec; }
+
+  .spacer { height: 34vh; display: flex; align-items: center; justify-content: center; color: #555; letter-spacing: .2em; font-size: 13px; }
+
+  /* ===== THE MAP SECTION ===== */
+  .map-section { position: relative; height: 330vh; overflow: hidden; }
+  .map-bg {
+    position: absolute; inset: -12% 0;
+    background: url("scene-jeju-nest.webp") center / cover no-repeat;
+    will-change: transform;
+  }
+  .map-shade { position: absolute; inset: 0; background: linear-gradient(rgba(6,6,6,.52), rgba(6,6,6,.34) 30%, rgba(6,6,6,.34) 70%, rgba(6,6,6,.6)); }
+  .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .chapter-head {
+    position: absolute; top: 3.2%; left: 0; right: 0; z-index: 5; text-align: center;
+  }
+  .kicker {
+    display: inline-block; background: #f4f4f4; color: #0c0c0c;
+    font-weight: 700; font-size: 13px; letter-spacing: .18em;
+    padding: 5px 14px; border: 2.5px solid #0c0c0c; transform: rotate(-1.4deg);
+    box-shadow: 3px 3px 0 rgba(0,0,0,.85);
+  }
+  .chapter-head h2 {
+    font-family: "AntonLocal", Impact, sans-serif;
+    font-size: 58px; letter-spacing: .05em; margin-top: 16px; color: #fff; text-transform: uppercase;
+    text-shadow: 0 3px 0 rgba(0,0,0,.55);
+  }
+
+  /* ===== Job panels: the stops ON the map ===== */
+  .panel {
+    position: absolute; z-index: 4; width: min(520px, 44%);
+    background: #0c0c0c; border: 4px solid #f4f4f4;
+    box-shadow: 0 0 0 2px #0c0c0c, 10px 12px 0 rgba(0,0,0,.85);
+  }
+  .panel::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid rgba(244,244,244,.7); pointer-events: none; }
+  .panel--biznet  { top: 13%;  left: 6%; }
+  .panel--griya   { top: 44%;  right: 6%; }
+  .panel--boombas { top: 72%;  left: 6%; }
+  .caption {
+    position: absolute; top: -17px; left: 20px; z-index: 3;
+    background: #f4f4f4; color: #0c0c0c; border: 3px solid #0c0c0c;
+    box-shadow: 4px 4px 0 rgba(0,0,0,.9); padding: 6px 14px 7px;
+    transform: rotate(-1.3deg);
+    font-family: "AntonLocal", Impact, sans-serif;
+    font-size: 20px; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .koma {
+    position: absolute; top: -13px; right: 18px; z-index: 3;
+    background: #0c0c0c; color: #f4f4f4; border: 2px solid #f4f4f4;
+    padding: 2px 9px 3px; font-size: 13px; letter-spacing: .12em; transform: rotate(1.6deg);
+  }
+  .art { margin: 26px 18px 0; border: 2.5px solid #f4f4f4; overflow: hidden; }
+  .art img { display: block; width: 100%; height: auto; }
+  .pbody { padding: 18px 28px 28px; }
+  .company { font-size: 17.5px; font-weight: 700; color: #fff; }
+  .date { margin-top: 3px; font-size: 14.5px; font-weight: 600; color: #b9b9b9; }
+  .rule { margin: 12px 0 14px; height: 3px; width: 64px; background: #f4f4f4; }
+  .pbody ul { list-style: none; }
+  .pbody li { position: relative; font-size: 16px; line-height: 1.65; color: #e6e6e6; padding-left: 20px; margin-bottom: 6px; }
+  .pbody li::before { content: ""; position: absolute; left: 0; top: .58em; width: 8px; height: 8px; background: #f4f4f4; transform: rotate(45deg); }
+
+  .map-node { cursor: pointer; }
+  .map-node .diamond { fill: #0c0c0c; stroke: #f4f4f4; stroke-width: 3; transition: fill .25s ease; }
+  .map-node.active .diamond { fill: #f4f4f4; }
+  .map-node .burst { opacity: 0; transition: opacity .25s ease; }
+  .map-node.active .burst { opacity: 1; }
+  .stop-label { font-family: "AntonLocal", Impact, sans-serif; fill: #fff; letter-spacing: .08em; }
+  .step image { opacity: .22; transition: opacity .18s ease; }
+  .step.walked image { opacity: 1; }
+  .step.stamp { animation: stampIn .22s ease-out; transform-box: fill-box; transform-origin: center; }
+  @keyframes stampIn { 0% { transform: scale(1.45); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+
+  @media (max-width: 760px) {
+    .map-section { height: 360vh; }
+    .chapter-head h2 { font-size: 40px; }
+    .panel { width: 76%; }
+    .panel--biznet  { top: 11%; left: auto; right: 4%; }
+    .panel--griya   { top: 42%; right: 4%; }
+    .panel--boombas { top: 70%; left: auto; right: 4%; }
+    .caption { font-size: 16px; }
+    .pbody { padding: 16px 20px 24px; }
+    .pbody li { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="spacer">— SECTION DI ATASNYA —</div>
+
+<section class="map-section" id="mapSection">
+  <div class="map-bg" id="mapBg"></div>
+  <div class="map-shade"></div>
+
+  <svg class="map-svg" viewBox="0 0 1000 3000" preserveAspectRatio="none" aria-hidden="true">
+    <!-- terrain doodles along the way -->
+    <g stroke="#cfcfcf" stroke-width="2.5" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".8">
+      <path d="M120 420 q14 -18 34 -8 q8 -14 26 -8 q16 5 12 16 q-3 10 -22 9 l-44 0 q-13 -2 -6 -9z"/>
+      <path d="M760 900 q26 -26 52 0 M745 925 q34 -32 66 0" opacity=".65"/>
+      <path d="M140 1980 q30 -30 60 0 M125 2010 q38 -36 76 0" opacity=".65"/>
+      <path d="M120 2760 q16 -16 32 0 q16 16 32 0 M240 2800 q16 -16 32 0 q16 16 32 0 M130 2845 q16 -16 32 0 q16 16 32 0" opacity=".75"/>
+      <path d="M820 1560 l14 -34 l14 34 M700 1620 l11 -26 l11 26" opacity=".7"/>
+    </g>
+    <!-- route -->
+    <path id="routePath" d="M640 330 C 760 700, 260 900, 380 1330 C 470 1650, 760 1780, 660 2150 C 580 2450, 380 2560, 470 2820"
+          fill="none" stroke="none"/>
+    <g id="steps"></g>
+    <!-- stops -->
+    <g class="map-node" data-target="panel-biznet" transform="translate(640 330)">
+      <g class="burst" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round">
+        <path d="M0 -26 v-10 M18 -18 l7 -7 M26 0 h10 M18 18 l7 7 M0 26 v10 M-18 18 l-7 7 M-26 0 h-10 M-18 -18 l-7 -7"/>
+      </g>
+      <rect class="diamond" x="-13" y="-13" width="26" height="26" transform="rotate(45)"/>
+      <text class="stop-label" x="34" y="-6" font-size="30">START</text>
+      <text class="stop-label" x="34" y="30" font-size="24" opacity=".75">2025</text>
+    </g>
+    <g class="map-node" data-target="panel-griya" transform="translate(380 1330)">
+      <g class="burst" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round">
+        <path d="M0 -26 v-10 M18 -18 l7 -7 M26 0 h10 M18 18 l7 7 M0 26 v10 M-18 18 l-7 7 M-26 0 h-10 M-18 -18 l-7 -7"/>
+      </g>
+      <rect class="diamond" x="-13" y="-13" width="26" height="26" transform="rotate(45)"/>
+      <text class="stop-label" x="-34" y="-6" font-size="30" text-anchor="end">STOP 2</text>
+      <text class="stop-label" x="-34" y="30" font-size="24" opacity=".75" text-anchor="end">2024</text>
+    </g>
+    <g class="map-node" data-target="panel-boombas" transform="translate(470 2820)">
+      <g class="burst" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round">
+        <path d="M0 -26 v-10 M18 -18 l7 -7 M26 0 h10 M18 18 l7 7 M0 26 v10 M-18 18 l-7 7 M-26 0 h-10 M-18 -18 l-7 -7"/>
+      </g>
+      <rect class="diamond" x="-13" y="-13" width="26" height="26" transform="rotate(45)"/>
+      <text class="stop-label" x="34" y="-6" font-size="30">ORIGIN</text>
+      <text class="stop-label" x="34" y="30" font-size="24" opacity=".75">2021</text>
+    </g>
+    <!-- traveler -->
+    <g id="traveler">
+      <path d="M0 -30 l20 8 l-20 8 z" fill="#f4f4f4" stroke="#0c0c0c" stroke-width="2.5"/>
+      <circle r="11" fill="#f4f4f4" stroke="#0c0c0c" stroke-width="4"/>
+      <circle r="3.4" fill="#0c0c0c"/>
+    </g>
+  </svg>
+
+  <div class="chapter-head">
+    <span class="kicker">Chapter 03</span>
+    <h2>Experience</h2>
+  </div>
+
+  <article class="panel panel--biznet" id="panel-biznet">
+    <div class="caption">Network Operation Engineer</div>
+    <div class="koma">其の七</div>
+    <div class="art"><img src="scene-city.webp" alt=""></div>
+    <div class="pbody">
+      <p class="company">PT Supra Primatama Nusantara (Biznet)</p>
+      <p class="date">Mar 2025 - Present</p>
+      <div class="rule"></div>
+      <ul>
+        <li>Completed 3-7 customer maintenance tickets per day per SLA</li>
+        <li>Preventive maintenance on Fiber Optic Distribution Points (ODP)</li>
+        <li>Diagnosed issues using IP Config, Ping, and Tracert</li>
+        <li>Replaced damaged components (drop cables, connectors, ONT)</li>
+        <li>Collaborated with distribution and backbone teams</li>
+        <li>Completed product and technical certification programs</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="panel panel--griya" id="panel-griya">
+    <div class="caption">Housekeeping Public Area</div>
+    <div class="koma">其の八</div>
+    <div class="art"><img src="scene-bridge.webp" alt=""></div>
+    <div class="pbody">
+      <p class="company">Griya Persada Convention Hotel &amp; Resort</p>
+      <p class="date">Jul 2024 - Mar 2025</p>
+      <div class="rule"></div>
+      <ul>
+        <li>Maintained cleanliness in public areas for strong first impression</li>
+        <li>Worked efficiently during high-season periods</li>
+        <li>Responded promptly to guest requests and questions</li>
+        <li>Communicated actively with other departments</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="panel panel--boombas" id="panel-boombas">
+    <div class="caption">Network Engineer</div>
+    <div class="koma">其の九</div>
+    <div class="art"><img src="scene-fields.webp" alt=""></div>
+    <div class="pbody">
+      <p class="company">PT BOOMBAS CARLO MEDIANET</p>
+      <p class="date">Feb 2021 - Jan 2024</p>
+      <div class="rule"></div>
+      <ul>
+        <li>Completed 4-8 service tickets per day (maintenance, inspections, installs)</li>
+        <li>Installed, configured, activated, and tested customer internet services</li>
+        <li>Preventive and corrective maintenance on wireless and fiber optic infrastructure</li>
+        <li>Replaced and realigned wireless AP antennas and tower equipment</li>
+        <li>Configured customer network devices and provided technical guidance</li>
+        <li>Collaborated with internal technical teams on complex issues</li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+<div class="spacer">— SECTION DI BAWAHNYA —</div>
+
+<script>
+  const section = document.getElementById("mapSection");
+  const bg = document.getElementById("mapBg");
+  const path = document.getElementById("routePath");
+  const traveler = document.getElementById("traveler");
+  const nodes = [...document.querySelectorAll(".map-node")];
+  const panels = [...document.querySelectorAll(".panel")];
+  const total = path.getTotalLength();
+
+  // Footprints: one boot-print shape, stamped along the route.
+  // Ahead = pencil-outline print; passed = solid ink print. No image asset needed.
+  const stepsG = document.getElementById("steps");
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const STEP_COUNT = 40;
+  const stepEls = [];
+  for (let i = 0; i < STEP_COUNT; i++) {
+    const len = ((i + 0.5) / STEP_COUNT) * total;
+    const pt = path.getPointAtLength(len);
+    const pt2 = path.getPointAtLength(Math.min(total, len + 2));
+    const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI + 90;
+    const side = i % 2 === 0 ? 1 : -1;               // alternate left / right foot
+    const rad = (ang - 90) * Math.PI / 180;
+    const ox = Math.cos(rad) * 15 * side, oy = Math.sin(rad) * 15 * side;
+    const g = document.createElementNS(SVGNS, "g");
+    g.setAttribute("class", "step");
+    g.setAttribute("transform", `translate(${pt.x + ox} ${pt.y + oy}) rotate(${ang}) scale(${side} 1)`);
+    const im = document.createElementNS(SVGNS, "image");
+    im.setAttribute("href", "footprint.png");
+    im.setAttribute("x", -18); im.setAttribute("y", -36);
+    im.setAttribute("width", 36); im.setAttribute("height", 72);
+    g.appendChild(im);
+    stepsG.appendChild(g);
+    stepEls.push({ el: g, len, walked: false });
+  }
+
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const r = section.getBoundingClientRect();
+    const viewCenter = innerHeight * 0.5;
+    const p = Math.min(1, Math.max(0, (viewCenter - r.top) / r.height));
+    const pt = path.getPointAtLength(p * total);
+    traveler.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
+    const walkedLen = p * total;
+    stepEls.forEach((s) => {
+      const w = s.len < walkedLen - 6;
+      if (w && !s.walked) { s.el.classList.add("walked", "stamp"); }
+      if (!w && s.walked) { s.el.classList.remove("walked", "stamp"); }
+      s.walked = w;
+    });
+    // The world drifts slower than the walk: walking feel.
+    const bgP = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    bg.style.transform = `translateY(${bgP * 6}%)`;
+  }
+  addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  addEventListener("resize", update);
+  update();
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      nodes.forEach((n) => n.classList.toggle("active", n.dataset.target === e.target.id));
+    });
+  }, { rootMargin: "-40% 0px -40% 0px" });
+  panels.forEach((p) => io.observe(p));
+
+  nodes.forEach((node) => {
+    node.addEventListener("click", () => {
+      document.getElementById(node.dataset.target)
+        .scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+</script>
+</body>
+</html>
