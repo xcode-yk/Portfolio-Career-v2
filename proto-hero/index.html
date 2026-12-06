@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.7 — Welcome to Hero (Focus-Pull Landing)</title>
+<title>Prototype v1.8 — Welcome to Hero (End-Frame Hero)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -16,19 +16,11 @@
      Blur lives on its own layer and fades by opacity — the filter itself never animates. */
   .bg { position: absolute; inset: -4%; background-position: center; background-size: cover; background-repeat: no-repeat; will-change: transform, opacity; }
   .bgOut {
-    background-image: url("village-in.webp");
+    background-image: url("hero-end.webp");
     opacity: 0;
-    transform: scale(1.06);
-    transition: opacity .5s ease 1.55s, transform 2.2s cubic-bezier(.3, .6, .2, 1);
+    transition: opacity .5s ease 1.55s;
   }
-  .stage.pushin .bgOut, .stage.hero .bgOut { opacity: 1; transform: scale(.99); }
-  .bgOutBlur {
-    background-image: url("village-in-blur.webp");
-    opacity: 0;
-    transform: scale(1.06);
-    transition: transform 2.2s cubic-bezier(.3, .6, .2, 1);
-  }
-  .stage.pushin .bgOutBlur, .stage.hero .bgOutBlur { transform: scale(.99); }
+  .stage.pushin .bgOut, .stage.hero .bgOut { opacity: 1; }
   .wideSharp {
     background-image: url("village-out.webp");
     transform: scale(1.05);
@@ -50,10 +42,10 @@
     object-fit: cover; opacity: 0; transition: opacity .45s ease;
   }
   .stage.flying .flight { opacity: 1; }
-  .stage.hero .flight { opacity: 0; }
+  .stage.hero .flight { opacity: 0; transition: opacity .3s ease; }
   .stage.flying .wideBlur { opacity: 0; }
   .stage.flying .wideSharp { opacity: 0; transition: opacity .3s ease .2s; }
-  .stage.hero .bgOut { transition: opacity .3s ease, transform .9s ease; }
+  .stage.hero .bgOut { transition: opacity .3s ease; }
   .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 64% 46% at 50% 50%, rgba(5,5,5,.58), rgba(5,5,5,.24) 55%, transparent 76%); opacity: 0; transition: opacity .8s ease .35s; }
   .stage.hero .shade { opacity: 1; }
 
@@ -99,10 +91,9 @@
 <body>
   <div class="stage state-welcome" id="stage">
     <div class="bg wideSharp"></div>
-    <video class="flight" id="flightVid" muted playsinline preload="auto" src="zoom-flight.webm"></video>
+    <video class="flight" id="flightVid" muted playsinline preload="auto" src="zoom-flight.mp4"></video>
     <div class="bg wideBlur"></div>
     <div class="bg bgOut"></div>
-    <div class="bg bgOutBlur" id="streetBlur"></div>
     <div class="shade"></div>
 
     <div class="hero" aria-hidden="true">
@@ -218,24 +209,11 @@
   const vid = document.getElementById("flightVid");
   vid.load();
   let landed = false;
-  const streetBlur = document.getElementById("streetBlur");
   function landHero() {
     if (landed) return;
     landed = true;
-    const wasFlying = stage.classList.contains("flying");
     stage.classList.remove("flying", "pushin");
     stage.classList.add("hero");
-    if (wasFlying) {
-      // Focus pull: cut video -> blurred street (same framing), then fade to sharp.
-      vid.style.transition = "none";
-      vid.style.opacity = "0";
-      streetBlur.style.transition = "none";
-      streetBlur.style.opacity = "1";
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        streetBlur.style.transition = "opacity .55s ease";
-        streetBlur.style.opacity = "0";
-      }));
-    }
     setTimeout(typeTagline, 850);
     setTimeout(() => { running = false; vid.pause(); }, 1300);
   }
@@ -281,10 +259,6 @@
     typed.textContent = "";
     caret.style.display = "none";
     vid.pause();
-    vid.style.transition = "";
-    vid.style.opacity = "";
-    streetBlur.style.transition = "";
-    streetBlur.style.opacity = "";
     stage.classList.remove("hero", "pushin", "flying", "ink-on", "ink-open");
     stage.classList.add("state-welcome");
     running = false;
