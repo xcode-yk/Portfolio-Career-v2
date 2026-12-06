@@ -352,51 +352,22 @@ function initHeroVideo() {
   const video = document.getElementById("hero-video");
   if (!hero || !video) return;
 
-  // Two tiers: sharp for desktop, light for small screens / data saver.
-  // The ink plates are only fetched when no video can play, so a living
-  // hero never pays for both.
-  const small =
-    window.matchMedia("(max-width: 820px)").matches ||
-    (navigator.connection && navigator.connection.saveData);
-  const tiers = small
-    ? ["./assets/video/hero-loop-sm.webm", "./assets/video/hero-loop.webm"]
-    : ["./assets/video/hero-loop.webm", "./assets/video/hero-loop-sm.webm"];
-
-  const loadPlates = () => {
-    hero.querySelectorAll("img.hero-layer[data-src]").forEach((img) => {
-      img.src = img.dataset.src;
-    });
-  };
-
-  // Direct src assignment (the scene videos proved this path plays);
-  // a failed tier falls through on the error event, plates are last.
-  let tier = 0;
-  let retryArmed = false;
-  const armPlayRetry = () => {
-    if (retryArmed) return;
-    retryArmed = true;
-    const retry = () => video.play().catch(() => {});
-    ["pointerdown", "keydown", "touchstart"].forEach((ev) =>
-      window.addEventListener(ev, retry, { once: true, passive: true })
-    );
-  };
-
-  video.addEventListener("error", () => {
-    tier += 1;
-    if (tier < tiers.length) {
-      video.src = tiers[tier];
-      video.load();
-    } else {
-      loadPlates();
-    }
-  });
-  video.addEventListener("canplay", () => {
-    hero.classList.add("has-video");
-    video.play().catch(() => armPlayRetry());
-  });
-
-  video.src = tiers[0];
-  video.load();
+  // Loading and playback are initSceneVideos' job (the hero video is
+  // a .scene-video now); here we only swap the plates out on canplay.
+  video.addEventListener(
+    "canplay",
+    () => hero.classList.add("has-video"),
+    { once: true }
+  );
+  video.addEventListener(
+    "error",
+    () => {
+      hero.querySelectorAll("img.hero-layer[data-src]").forEach((img) => {
+        img.src = img.dataset.src;
+      });
+    },
+    { once: true }
+  );
 }
 
 function initSceneVideos() {

@@ -149,6 +149,7 @@
 
   .hero-layer--video {
     z-index: 0;
+    background: url("../assets/hero/hero-poster.webp") center / cover no-repeat;
   }
 
   .hero-layer--sky {
