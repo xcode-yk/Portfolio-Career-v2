@@ -248,9 +248,9 @@
     g.setAttribute("class", "step");
     g.setAttribute("transform", `translate(${pt.x + ox} ${pt.y + oy}) rotate(${ang + side * 7}) scale(${side} 1)`);
     const im = document.createElementNS(SVGNS, "image");
-    im.setAttribute("href", "step.png");
-    im.setAttribute("x", -9.5); im.setAttribute("y", -28);
-    im.setAttribute("width", 19); im.setAttribute("height", 56);
+    im.setAttribute("href", "gamestep.png");
+    im.setAttribute("x", -10); im.setAttribute("y", -18);
+    im.setAttribute("width", 20); im.setAttribute("height", 36);
     g.appendChild(im);
     stepsG.appendChild(g);
     stepEls.push({ el: g, len, walked: false });
