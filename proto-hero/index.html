@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.9 — Welcome to Hero (Manga Welcome)</title>
+<title>Prototype v2.0 — Welcome to Hero (Ink v2)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -164,7 +164,7 @@
 
     <div class="ink" id="ink" aria-hidden="true">
       <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
-        <path id="inkBlot" fill="#060606" fill-rule="evenodd" d=""/>
+        <path id="inkBlot" fill="#060606" d=""/>
       </svg>
     </div>
   </div>
@@ -179,13 +179,33 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let running = false, typedTimer = null, inkRaf = null;
 
-  // Irregular ink-blot outline (unit radii around the centre), drawn from code.
-  const CX = 500, CY = 300, BLOT_POINTS = [];
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2;
-    let r = 55 + Math.random() * 45;
-    if (i % 4 === 1) r *= 1.7; // splatter spikes
-    BLOT_POINTS.push({ a, r });
+  // Irregular ink-blot outlines (unit radii around the centre), drawn from code.
+  const CX = 500, CY = 300;
+  function makePoints(n, rMin, rMax, spikes) {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      pts.push({ a: (i / n) * Math.PI * 2, r: rMin + Math.random() * (rMax - rMin) });
+    }
+    for (let s = 0; s < spikes; s++) {
+      pts[Math.floor(Math.random() * n)].r *= 1.5 + Math.random() * 0.4;
+    }
+    return pts;
+  }
+  const OUTER = makePoints(22, 48, 102, 3);
+  const HOLE = makePoints(18, 50, 100, 2);
+  const HOLE_DX = 38, HOLE_DY = -22;
+  const SATS = [];
+  for (let i = 0; i < 5; i++) {
+    const a = Math.random() * Math.PI * 2;
+    SATS.push({
+      cx: CX + Math.cos(a) * (150 + Math.random() * 80),
+      cy: CY + Math.sin(a) * (110 + Math.random() * 60),
+      pts: makePoints(8, 16, 30, 1), f: 0.7 + Math.random() * 0.5
+    });
+  }
+  const ISLANDS = [];
+  for (let i = 0; i < 4; i++) {
+    ISLANDS.push({ idx: Math.floor(Math.random() * HOLE.length), pts: makePoints(7, 9, 20, 0) });
   }
   function smoothClosed(pts) {
     const n = pts.length;
@@ -198,12 +218,24 @@
     }
     return d + "Z";
   }
-  function blotPath(grow, holeScale) {
-    const pts = BLOT_POINTS.map((p) => [CX + Math.cos(p.a) * p.r * grow, CY + Math.sin(p.a) * p.r * grow]);
-    let d = smoothClosed(pts);
+  function ring(cx, cy, pts, scale) {
+    return smoothClosed(pts.map((p) => [cx + Math.cos(p.a) * p.r * scale, cy + Math.sin(p.a) * p.r * scale]));
+  }
+  function blotPath(grow, holeScale, satScale, tear) {
+    let d = ring(CX, CY, OUTER, grow);
     if (holeScale > 0) {
-      const hp = BLOT_POINTS.map((p) => [CX + Math.cos(p.a) * p.r * holeScale, CY + Math.sin(p.a) * p.r * holeScale]);
+      const hp = HOLE.map((p) => [CX + HOLE_DX + Math.cos(p.a) * p.r * holeScale, CY + HOLE_DY + Math.sin(p.a) * p.r * holeScale]).reverse();
       d += smoothClosed(hp);
+      if (tear > 0) {
+        for (const isl of ISLANDS) {
+          const hp2 = HOLE[isl.idx];
+          const dist = hp2.r * holeScale * 0.94;
+          d += ring(CX + HOLE_DX + Math.cos(hp2.a) * dist, CY + HOLE_DY + Math.sin(hp2.a) * dist, isl.pts, tear);
+        }
+      }
+    }
+    if (satScale > 0) {
+      for (const s of SATS) d += ring(s.cx, s.cy, s.pts, satScale * s.f);
     }
     return d;
   }
@@ -211,7 +243,7 @@
   // Droplets that fly out with the splash.
   (function buildDrops() {
     const box = document.getElementById("ink");
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 16; i++) {
       const el = document.createElement("i");
       el.className = "drop";
       const size = 6 + Math.random() * 15;
@@ -225,22 +257,25 @@
 
   function playInk() {
     stage.classList.add("ink-on");
-    const T_GROW = 320, T_HOLD = 130, T_OPEN = 950;
+    const T_GROW = 300, T_HOLD = 120, T_OPEN = 900;
     const T1 = T_GROW, T2 = T_GROW + T_HOLD, T3 = T2 + T_OPEN;
     let tick = 0;
     const t0 = performance.now();
     const easeOut = (x) => 1 - Math.pow(1 - x, 3);
-    const easeInOut = (x) => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    const easeOutBack = (x) => { const c = 1.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
     function frame(now) {
       const t = now - t0;
       if (++tick % 2 && t < T3) { inkRaf = requestAnimationFrame(frame); return; }
       if (t < T1) {
-        blot.setAttribute("d", blotPath(0.2 + easeOut(t / T_GROW) * 8.2, 0));
+        const p = t / T_GROW;
+        blot.setAttribute("d", blotPath(0.15 + easeOutBack(p) * 8.45, 0, easeOut(p), 0));
       } else if (t < T2) {
-        blot.setAttribute("d", blotPath(8.4, 0));
+        blot.setAttribute("d", blotPath(8.6, 0, 1, 0));
         stage.classList.add("ink-open");
       } else if (t < T3) {
-        blot.setAttribute("d", blotPath(8.4, easeInOut((t - T2) / T_OPEN) * 9.2));
+        const p = (t - T2) / T_OPEN;
+        const tear = p < .55 ? 0 : (p > .8 ? Math.max(0, 1 - (p - .8) / .2) : (p - .55) / .25);
+        blot.setAttribute("d", blotPath(8.6, Math.pow(p, 1.6) * 9.8, 1, tear));
       } else {
         stage.classList.remove("ink-on", "ink-open");
         blot.setAttribute("d", "");
