@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.3 — Welcome to Hero (Ink Splash, Smooth)</title>
+<title>Prototype v1.4 — Welcome to Hero (Cinematic Zoom)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -18,21 +18,22 @@
   .bgOut {
     background-image: url("village-in.webp");
     opacity: 0;
-    transform: scale(1.14);
-    transition: opacity .55s ease 1s, transform 1.6s cubic-bezier(.22, .8, .3, 1);
+    transform: scale(1.18);
+    transition: opacity .5s ease 1.55s, transform 2.2s cubic-bezier(.3, .6, .2, 1);
   }
   .stage.pushin .bgOut, .stage.hero .bgOut { opacity: 1; transform: scale(1.0); }
   .wideSharp {
     background-image: url("village-out.webp");
     transform: scale(1.05);
-    transition: transform 1.6s cubic-bezier(.22, .8, .3, 1), opacity .5s ease 1.15s;
+    transform-origin: 47% 60%;
+    transition: transform 2.2s cubic-bezier(.3, .6, .2, 1), opacity .45s ease 1.8s;
   }
-  .stage.pushin .wideSharp, .stage.hero .wideSharp { transform: scale(1.65) translateY(2%); }
+  .stage.pushin .wideSharp, .stage.hero .wideSharp { transform: scale(3.1); }
   .stage.hero .wideSharp { opacity: 0; }
   .wideBlur {
     background-image: url("village-out-blur.webp");
     transform: scale(1.05);
-    transition: opacity 1.4s ease .1s;
+    transition: opacity .8s ease .05s;
   }
   .stage.pushin .wideBlur, .stage.hero .wideBlur { opacity: 0; }
   .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 64% 46% at 50% 50%, rgba(5,5,5,.58), rgba(5,5,5,.24) 55%, transparent 76%); opacity: 0; transition: opacity .8s ease .35s; }
@@ -210,9 +211,9 @@
     setTimeout(() => {
       stage.classList.remove("pushin");
       stage.classList.add("hero");
-    }, 2230);
-    setTimeout(typeTagline, 3150);
-    setTimeout(() => { running = false; }, 3450);
+    }, 2680);
+    setTimeout(typeTagline, 3350);
+    setTimeout(() => { running = false; }, 3650);
   }
 
   function reset() {
