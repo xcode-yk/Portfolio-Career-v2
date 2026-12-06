@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v2.3 — Welcome to Hero (Dense Halftone)</title>
+<title>Prototype v2.4 — Welcome to Hero (3-Line Tagline)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -134,7 +134,7 @@
   .hero .fade.d2 { transition-delay: .45s; }
   .hero h2 { font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(34px, 6.4vw, 72px); letter-spacing: .045em; text-transform: uppercase; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.6); line-height: 1.1; }
   .hero .role { margin-top: 8px; font-size: clamp(13px, 2vw, 19px); font-weight: 700; letter-spacing: .32em; text-transform: uppercase; }
-  .hero .tag { margin-top: 16px; max-width: 640px; font-family: "Courier New", monospace; font-size: clamp(13.5px, 1.8vw, 16.5px); line-height: 1.6; color: #f2f2f2; min-height: 3.2em; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 10px rgba(0,0,0,.95); }
+  .hero .tag { margin-top: 16px; max-width: 700px; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 600; font-size: clamp(14.5px, 2vw, 18px); line-height: 1.6; color: #ffffff; min-height: 3.2em; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 10px rgba(0,0,0,.95); white-space: pre-line; }
   .caret { display: inline-block; width: .55em; height: 1em; margin-left: 2px; background: #f4f4f4; vertical-align: -0.12em; animation: blink .55s steps(1) infinite; }
 
   .replay { position: fixed; right: 16px; bottom: 14px; z-index: 20; background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4; font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
@@ -184,7 +184,7 @@
   const typed = document.getElementById("typed");
   const caret = document.getElementById("caret");
   const blot = document.getElementById("inkBlot");
-  const TAGLINE = "A Network Operation Engineer from Klaten. Four years of fiber, faults, and field work — keeping an ISP network, and the people on it, connected.";
+  const TAGLINE = "A Network Operation Engineer from Klaten.\nFour years of fiber, faults, and field work — keeping an ISP network,\nand the people on it, connected.";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let running = false, typedTimer = null, inkRaf = null;
 
