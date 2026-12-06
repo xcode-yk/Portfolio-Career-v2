@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v2.2 — Welcome to Hero (Readable Tagline)</title>
+<title>Prototype v2.3 — Welcome to Hero (Dense Halftone)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -50,10 +50,10 @@
   .stage.hero .shade { opacity: 1; }
   .heroTone {
     position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity .8s ease .3s;
-    background-image: radial-gradient(circle, rgba(5,5,5,.9) 1.2px, transparent 1.45px);
-    background-size: 8px 8px;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 42%, rgba(0,0,0,.65) 100%);
-    mask-image: linear-gradient(to bottom, transparent 42%, rgba(0,0,0,.65) 100%);
+    background-image: radial-gradient(circle, rgba(0,0,0,.95) 1.7px, transparent 1.85px);
+    background-size: 5px 5px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.65) 100%);
+    mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.65) 100%);
   }
   .stage.hero .heroTone { opacity: 1; }
 
