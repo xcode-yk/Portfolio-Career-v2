@@ -77,8 +77,8 @@
   .stop-label { font-family: "AntonLocal", Impact, sans-serif; fill: #fff; letter-spacing: .08em; }
   .step image { opacity: .22; transition: opacity .18s ease; }
   .step.walked image { opacity: 1; }
-  .step.stamp { animation: stampIn .22s ease-out; transform-box: fill-box; transform-origin: center; }
-  @keyframes stampIn { 0% { transform: scale(1.45); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+  .step.stamp { animation: stampIn .3s ease-out; transform-box: fill-box; transform-origin: center; }
+  @keyframes stampIn { 0% { transform: scale(1.7) rotate(-7deg); opacity: 0; } 55% { transform: scale(.94) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
 
   @media (max-width: 760px) {
     .map-section { height: 360vh; }
@@ -223,7 +223,7 @@
   // Ahead = pencil-outline print; passed = solid ink print. No image asset needed.
   const stepsG = document.getElementById("steps");
   const SVGNS = "http://www.w3.org/2000/svg";
-  const STEP_COUNT = 40;
+  const STEP_COUNT = 46;
   const stepEls = [];
   for (let i = 0; i < STEP_COUNT; i++) {
     const len = ((i + 0.5) / STEP_COUNT) * total;
@@ -232,14 +232,14 @@
     const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI + 90;
     const side = i % 2 === 0 ? 1 : -1;               // alternate left / right foot
     const rad = (ang - 90) * Math.PI / 180;
-    const ox = Math.cos(rad) * 15 * side, oy = Math.sin(rad) * 15 * side;
+    const ox = Math.cos(rad) * 20 * side, oy = Math.sin(rad) * 20 * side;
     const g = document.createElementNS(SVGNS, "g");
     g.setAttribute("class", "step");
     g.setAttribute("transform", `translate(${pt.x + ox} ${pt.y + oy}) rotate(${ang}) scale(${side} 1)`);
     const im = document.createElementNS(SVGNS, "image");
-    im.setAttribute("href", "footprint.png");
-    im.setAttribute("x", -18); im.setAttribute("y", -36);
-    im.setAttribute("width", 36); im.setAttribute("height", 72);
+    im.setAttribute("href", "shoeprint.png");
+    im.setAttribute("x", -11); im.setAttribute("y", -24);
+    im.setAttribute("width", 22); im.setAttribute("height", 47);
     g.appendChild(im);
     stepsG.appendChild(g);
     stepEls.push({ el: g, len, walked: false });
@@ -252,7 +252,14 @@
     const viewCenter = innerHeight * 0.5;
     const p = Math.min(1, Math.max(0, (viewCenter - r.top) / r.height));
     const pt = path.getPointAtLength(p * total);
-    traveler.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
+    const ptN = path.getPointAtLength(Math.min(total, p * total + 2));
+    const tAng = Math.atan2(ptN.y - pt.y, ptN.x - pt.x);
+    const phase = (p * total) / 30;
+    const bob = Math.abs(Math.sin(phase)) * 6;
+    const sway = Math.sin(phase) * 7;
+    const bx = pt.x + Math.cos(tAng + Math.PI / 2) * bob * 0.4;
+    const by = pt.y + Math.sin(tAng + Math.PI / 2) * bob * 0.4 - bob * 0.35;
+    traveler.setAttribute("transform", `translate(${bx} ${by}) rotate(${sway})`);
     const walkedLen = p * total;
     stepEls.forEach((s) => {
       const w = s.len < walkedLen - 6;
