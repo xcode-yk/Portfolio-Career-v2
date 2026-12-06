@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.4 — Welcome to Hero (Cinematic Zoom)</title>
+<title>Prototype v1.5 — Welcome to Hero (Video Flight)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -81,6 +81,7 @@
 <body>
   <div class="stage state-welcome" id="stage">
     <div class="bg wideSharp"></div>
+    <video class="flight" id="flightVid" muted playsinline preload="auto" src="zoom-flight.webm"></video>
     <div class="bg wideBlur"></div>
     <div class="bg bgOut"></div>
     <div class="shade"></div>
@@ -195,6 +196,25 @@
     }, 18);
   }
 
+  const vid = document.getElementById("flightVid");
+  vid.load();
+  let landed = false;
+  function landHero() {
+    if (landed) return;
+    landed = true;
+    stage.classList.remove("flying", "pushin");
+    stage.classList.add("hero");
+    setTimeout(typeTagline, 850);
+    setTimeout(() => { running = false; vid.pause(); }, 1300);
+  }
+  function fallbackFlight() {
+    if (landed) return;
+    stage.classList.add("pushin");
+    setTimeout(landHero, 2350);
+  }
+  vid.addEventListener("ended", landHero);
+  vid.addEventListener("error", () => { if (running && !landed) fallbackFlight(); });
+
   function start() {
     if (running) return;
     running = true;
@@ -205,15 +225,20 @@
       running = false;
       return;
     }
+    landed = false;
     stage.classList.remove("state-welcome");
     playInk();
-    setTimeout(() => stage.classList.add("pushin"), 330);
     setTimeout(() => {
-      stage.classList.remove("pushin");
-      stage.classList.add("hero");
-    }, 2680);
-    setTimeout(typeTagline, 3350);
-    setTimeout(() => { running = false; }, 3650);
+      if (vid.readyState >= 3) {
+        stage.classList.add("flying");
+        vid.currentTime = 0;
+        const p = vid.play();
+        if (p) p.catch(fallbackFlight);
+        setTimeout(landHero, 4600);
+      } else {
+        fallbackFlight();
+      }
+    }, 330);
   }
 
   function reset() {
@@ -223,7 +248,8 @@
     blot.setAttribute("d", "");
     typed.textContent = "";
     caret.style.display = "none";
-    stage.classList.remove("hero", "pushin", "ink-on", "ink-open");
+    vid.pause();
+    stage.classList.remove("hero", "pushin", "flying", "ink-on", "ink-open");
     stage.classList.add("state-welcome");
     running = false;
   }
