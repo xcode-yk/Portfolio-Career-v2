@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.8 — Welcome to Hero (End-Frame Hero)</title>
+<title>Prototype v1.9 — Welcome to Hero (Manga Welcome)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -53,6 +53,53 @@
   .welcome { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; cursor: pointer; transition: opacity .3s ease; z-index: 5; padding: 0 18px; text-align: center; }
   .stage:not(.state-welcome) .welcome { opacity: 0; pointer-events: none; }
   .welcome h1 { font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(38px, 7.5vw, 84px); letter-spacing: .05em; text-transform: uppercase; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.65); line-height: 1.12; }
+
+  /* Manga dressing for the welcome screen (fades out with the welcome state). */
+  .tone, .wframe, .chapTag, .vtext, .splat {
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .stage.state-welcome .tone, .stage.state-welcome .wframe,
+  .stage.state-welcome .chapTag, .stage.state-welcome .vtext,
+  .stage.state-welcome .splat { opacity: 1; }
+  .tone {
+    position: absolute; inset: 0; z-index: 3;
+    background-image: radial-gradient(circle, rgba(10,10,10,.22) 1.1px, transparent 1.35px);
+    background-size: 9px 9px;
+  }
+  .wframe { position: absolute; inset: 14px; z-index: 4; border: 3px solid #101010; }
+  .wframe::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(16,16,16,.75); }
+  .chapTag {
+    position: absolute; top: 34px; left: 34px; z-index: 6;
+    border: 2px solid #fff; color: #fff; background: transparent;
+    padding: 8px 14px 9px; text-align: center;
+    text-shadow: 0 1px 0 rgba(0,0,0,.55); box-shadow: 0 1px 0 rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .chapTag .big { display: block; font-size: clamp(20px, 3vw, 30px); font-weight: 700; letter-spacing: .28em; line-height: 1.15; }
+  .chapTag .small { display: block; font-size: clamp(9px, 1.2vw, 12px); letter-spacing: .34em; margin-top: 3px; }
+  .vtext {
+    position: absolute; z-index: 6; color: #fff;
+    writing-mode: vertical-rl; letter-spacing: .42em;
+    font-size: clamp(12px, 1.7vw, 17px); font-weight: 600;
+    text-shadow: 0 1px 0 rgba(0,0,0,.6);
+  }
+  .vtext.right { right: 36px; top: 50%; transform: translateY(-50%); }
+  .vtext.left { left: 36px; bottom: 40px; font-size: clamp(10px, 1.4vw, 14px); opacity: 0; }
+  .stage.state-welcome .vtext.left { opacity: .92; }
+  .splat { position: absolute; z-index: 4; background: #0b0b0b; }
+  .splat.a { left: 26px; bottom: 24px; width: 54px; height: 44px; border-radius: 58% 42% 55% 45% / 52% 58% 42% 48%; transform: rotate(-14deg); }
+  .splat.b { right: 30px; top: 26px; width: 38px; height: 32px; border-radius: 45% 55% 48% 52% / 58% 44% 56% 42%; transform: rotate(18deg); }
+  .splat.c { left: 92px; bottom: 58px; width: 10px; height: 9px; border-radius: 50% 46% 55% 45%; }
+  .splat.d { right: 84px; top: 66px; width: 8px; height: 8px; border-radius: 46% 54% 48% 52%; }
+  .stage.state-welcome .welcome h1 {
+    transform: rotate(-2deg);
+    -webkit-text-stroke: 2px #0c0c0c;
+    text-shadow: 0 4px 0 rgba(0,0,0,.65), 3px 0 0 #0c0c0c, -3px 0 0 #0c0c0c, 0 -3px 0 #0c0c0c;
+  }
+  .stage.state-welcome .press {
+    background: #0c0c0c; color: #fff; padding: 9px 20px 10px;
+    border: 2px solid #fff; transform: rotate(-1deg);
+    box-shadow: 0 3px 0 rgba(0,0,0,.45);
+  }
   .press { font-size: clamp(12px, 1.6vw, 15px); letter-spacing: .38em; text-transform: uppercase; color: #e8e8e8; animation: blink 1.15s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
@@ -102,6 +149,15 @@
       <p class="tag"><span id="typed"></span><span class="caret" id="caret" style="display:none"></span></p>
     </div>
 
+    <div class="tone" aria-hidden="true"></div>
+    <div class="wframe" aria-hidden="true"></div>
+    <div class="splat a" aria-hidden="true"></div>
+    <div class="splat b" aria-hidden="true"></div>
+    <div class="splat c" aria-hidden="true"></div>
+    <div class="splat d" aria-hidden="true"></div>
+    <div class="chapTag" aria-hidden="true"><span class="big">第一話</span><span class="small">ポートフォリオ</span></div>
+    <p class="vtext right" aria-hidden="true">ようこそ、私のポートフォリオへ</p>
+    <p class="vtext left" aria-hidden="true">物語が始まる</p>
     <div class="welcome" id="welcome" role="button" tabindex="0" aria-label="Start">
       <h1>Welcome to<br>my Portfolio</h1>
       <p class="press">— Press Enter —</p>
