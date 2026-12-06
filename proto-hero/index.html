@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v2.5 — Welcome to Hero (Big Tagline)</title>
+<title>Prototype v2.6 — Welcome to Hero (Original Font, Darker Tone)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -52,8 +52,8 @@
     position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity .8s ease .3s;
     background-image: radial-gradient(circle, rgba(0,0,0,.95) 1.7px, transparent 1.85px);
     background-size: 5px 5px;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.65) 100%);
-    mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.65) 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.75) 100%);
+    mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.75) 100%);
   }
   .stage.hero .heroTone { opacity: 1; }
 
@@ -134,7 +134,7 @@
   .hero .fade.d2 { transition-delay: .45s; }
   .hero h2 { font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(34px, 6.4vw, 72px); letter-spacing: .045em; text-transform: uppercase; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.6); line-height: 1.1; }
   .hero .role { margin-top: 8px; font-size: clamp(13px, 2vw, 19px); font-weight: 700; letter-spacing: .32em; text-transform: uppercase; }
-  .hero .tag { margin-top: 16px; max-width: 1150px; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 700; font-size: clamp(18px, 2.6vw, 30px); line-height: 1.5; color: #ffffff; min-height: 3.2em; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 12px rgba(0,0,0,.95); white-space: pre-line; }
+  .hero .tag { margin-top: 16px; max-width: 700px; font-family: "Courier New", monospace; font-size: clamp(13.5px, 1.8vw, 16.5px); line-height: 1.6; color: #f2f2f2; min-height: 3.2em; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 10px rgba(0,0,0,.95); white-space: pre-line; }
   .caret { display: inline-block; width: .55em; height: 1em; margin-left: 2px; background: #f4f4f4; vertical-align: -0.12em; animation: blink .55s steps(1) infinite; }
 
   .replay { position: fixed; right: 16px; bottom: 14px; z-index: 20; background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4; font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
