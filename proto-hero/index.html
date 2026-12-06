@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.2 — Welcome to Hero (Ink Splash)</title>
+<title>Prototype v1.3 — Welcome to Hero (Ink Splash, Smooth)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -19,24 +19,22 @@
     background-image: url("village-in.webp");
     opacity: 0;
     transform: scale(1.14);
-    transition: opacity .55s ease .8s, transform 1.3s cubic-bezier(.22, .8, .3, 1);
+    transition: opacity .55s ease 1s, transform 1.6s cubic-bezier(.22, .8, .3, 1);
   }
   .stage.pushin .bgOut, .stage.hero .bgOut { opacity: 1; transform: scale(1.0); }
   .wideSharp {
     background-image: url("village-out.webp");
-    filter: brightness(.95);
     transform: scale(1.05);
-    transition: transform 1.3s cubic-bezier(.22, .8, .3, 1), opacity .5s ease .95s;
+    transition: transform 1.6s cubic-bezier(.22, .8, .3, 1), opacity .5s ease 1.15s;
   }
   .stage.pushin .wideSharp, .stage.hero .wideSharp { transform: scale(1.65) translateY(2%); }
   .stage.hero .wideSharp { opacity: 0; }
   .wideBlur {
-    background-image: url("village-out.webp");
-    filter: blur(9px) brightness(.6);
+    background-image: url("village-out-blur.webp");
     transform: scale(1.05);
-    transition: transform 1.3s cubic-bezier(.22, .8, .3, 1), opacity 1.15s ease .1s;
+    transition: opacity 1.4s ease .1s;
   }
-  .stage.pushin .wideBlur, .stage.hero .wideBlur { transform: scale(1.65) translateY(2%); opacity: 0; }
+  .stage.pushin .wideBlur, .stage.hero .wideBlur { opacity: 0; }
   .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 64% 46% at 50% 50%, rgba(5,5,5,.58), rgba(5,5,5,.24) 55%, transparent 76%); opacity: 0; transition: opacity .8s ease .35s; }
   .stage.hero .shade { opacity: 1; }
 
@@ -162,11 +160,13 @@
     stage.classList.add("ink-on");
     const T_GROW = 320, T_HOLD = 130, T_OPEN = 950;
     const T1 = T_GROW, T2 = T_GROW + T_HOLD, T3 = T2 + T_OPEN;
+    let tick = 0;
     const t0 = performance.now();
     const easeOut = (x) => 1 - Math.pow(1 - x, 3);
     const easeInOut = (x) => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
     function frame(now) {
       const t = now - t0;
+      if (++tick % 2 && t < T3) { inkRaf = requestAnimationFrame(frame); return; }
       if (t < T1) {
         blot.setAttribute("d", blotPath(0.2 + easeOut(t / T_GROW) * 8.2, 0));
       } else if (t < T2) {
@@ -210,9 +210,9 @@
     setTimeout(() => {
       stage.classList.remove("pushin");
       stage.classList.add("hero");
-    }, 1830);
-    setTimeout(typeTagline, 2780);
-    setTimeout(() => { running = false; }, 3050);
+    }, 2230);
+    setTimeout(typeTagline, 3150);
+    setTimeout(() => { running = false; }, 3450);
   }
 
   function reset() {
