@@ -69,6 +69,21 @@
   .pbody li { position: relative; font-size: 16px; line-height: 1.65; color: #e6e6e6; padding-left: 20px; margin-bottom: 6px; }
   .pbody li::before { content: ""; position: absolute; left: 0; top: .58em; width: 8px; height: 8px; background: #f4f4f4; transform: rotate(45deg); }
 
+  /* Checkpoint reveal: panel hidden until reached */
+  .panel { opacity: 0; transform: translateY(34px) scale(.985); transition: opacity .55s ease, transform .55s ease; pointer-events: none; }
+  .panel.revealed { opacity: 1; transform: none; pointer-events: auto; }
+  .tpart { opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s ease; }
+  .panel.titles-in .tpart { opacity: 1; transform: none; }
+  .panel.titles-in .caption.tpart { transform: rotate(-1.3deg); }
+  .panel.titles-in .tpart.d1 { transition-delay: .05s; }
+  .panel.titles-in .tpart.d2 { transition-delay: .18s; }
+  .panel.titles-in .tpart.d3 { transition-delay: .31s; }
+  .pbody li { opacity: 0; }
+  .pbody li.typing, .pbody li.done { opacity: 1; }
+  .caret { display: inline-block; width: .55em; height: 1em; margin-left: 2px;
+    background: #f4f4f4; vertical-align: -0.12em; animation: blink .55s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
   .map-node { cursor: pointer; }
   .map-node .diamond { fill: #0c0c0c; stroke: #f4f4f4; stroke-width: 3; transition: fill .25s ease; }
   .map-node.active .diamond { fill: #f4f4f4; }
@@ -149,12 +164,12 @@
   </div>
 
   <article class="panel panel--biznet" id="panel-biznet">
-    <div class="caption">Network Operation Engineer</div>
+    <div class="caption tpart d1">Network Operation Engineer</div>
     <div class="koma">其の七</div>
     <div class="art"><img src="scene-city.webp" alt=""></div>
     <div class="pbody">
-      <p class="company">PT Supra Primatama Nusantara (Biznet)</p>
-      <p class="date">Mar 2025 - Present</p>
+      <p class="company tpart d2">PT Supra Primatama Nusantara (Biznet)</p>
+      <p class="date tpart d3">Mar 2025 - Present</p>
       <div class="rule"></div>
       <ul>
         <li>Completed 3-7 customer maintenance tickets per day per SLA</li>
@@ -168,12 +183,12 @@
   </article>
 
   <article class="panel panel--griya" id="panel-griya">
-    <div class="caption">Housekeeping Public Area</div>
+    <div class="caption tpart d1">Housekeeping Public Area</div>
     <div class="koma">其の八</div>
     <div class="art"><img src="scene-bridge.webp" alt=""></div>
     <div class="pbody">
-      <p class="company">Griya Persada Convention Hotel &amp; Resort</p>
-      <p class="date">Jul 2024 - Mar 2025</p>
+      <p class="company tpart d2">Griya Persada Convention Hotel &amp; Resort</p>
+      <p class="date tpart d3">Jul 2024 - Mar 2025</p>
       <div class="rule"></div>
       <ul>
         <li>Maintained cleanliness in public areas for strong first impression</li>
@@ -185,12 +200,12 @@
   </article>
 
   <article class="panel panel--boombas" id="panel-boombas">
-    <div class="caption">Network Engineer</div>
+    <div class="caption tpart d1">Network Engineer</div>
     <div class="koma">其の九</div>
     <div class="art"><img src="scene-fields.webp" alt=""></div>
     <div class="pbody">
-      <p class="company">PT BOOMBAS CARLO MEDIANET</p>
-      <p class="date">Feb 2021 - Jan 2024</p>
+      <p class="company tpart d2">PT BOOMBAS CARLO MEDIANET</p>
+      <p class="date tpart d3">Feb 2021 - Jan 2024</p>
       <div class="rule"></div>
       <ul>
         <li>Completed 4-8 service tickets per day (maintenance, inspections, installs)</li>
@@ -271,10 +286,74 @@
     nodes.forEach((n, i) => n.classList.toggle("next", i === idx));
   }
 
+  // Prepare bullets: stash full text, empty the visible span.
+  panels.forEach((panel) => {
+    panel.querySelectorAll(".pbody li").forEach((li) => {
+      const text = li.textContent.trim();
+      li.dataset.text = text;
+      li.innerHTML = '<span class="typed"></span>';
+    });
+  });
+
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function finishPanel(panel) {
+    panel.querySelectorAll(".pbody li").forEach((li) => {
+      li.classList.add("done");
+      li.querySelector(".typed").textContent = li.dataset.text;
+    });
+    panel.querySelectorAll(".caret").forEach((c) => c.remove());
+    panel.dataset.done = "1";
+  }
+
+  function typePanel(panel) {
+    const items = [...panel.querySelectorAll(".pbody li")];
+    let i = 0;
+    (function next() {
+      if (panel.dataset.done) return;
+      if (i >= items.length) { panel.dataset.done = "1"; return; }
+      const li = items[i++];
+      li.classList.add("typing");
+      const span = li.querySelector(".typed");
+      const caret = document.createElement("span");
+      caret.className = "caret";
+      li.appendChild(caret);
+      const text = li.dataset.text;
+      let c = 0;
+      const timer = setInterval(() => {
+        if (panel.dataset.done) { clearInterval(timer); return; }
+        span.textContent = text.slice(0, ++c);
+        if (c >= text.length) {
+          clearInterval(timer);
+          caret.remove();
+          li.classList.add("done");
+          setTimeout(next, 130);
+        }
+      }, 15);
+    })();
+  }
+
+  function revealPanel(panel) {
+    if (panel.dataset.playing || panel.dataset.done) return;
+    panel.dataset.playing = "1";
+    panel.classList.add("revealed");
+    if (reduced) {
+      panel.classList.add("titles-in");
+      finishPanel(panel);
+      return;
+    }
+    setTimeout(() => panel.classList.add("titles-in"), 320);
+    setTimeout(() => typePanel(panel), 780);
+  }
+
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      nodes.forEach((n) => n.classList.toggle("active", n.dataset.target === e.target.id));
+      if (e.isIntersecting) {
+        nodes.forEach((n) => n.classList.toggle("active", n.dataset.target === e.target.id));
+        revealPanel(e.target);
+      } else if (!e.target.dataset.done && e.target.dataset.playing) {
+        finishPanel(e.target); // scrolled past mid-typing: complete instantly
+      }
     });
   }, { rootMargin: "-40% 0px -40% 0px" });
   panels.forEach((p) => io.observe(p));
