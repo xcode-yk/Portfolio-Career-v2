@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.5 — Welcome to Hero (Video Flight)</title>
+<title>Prototype v1.6 — Welcome to Hero (Video Flight, Fixed Layers)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -36,6 +36,17 @@
     transition: opacity .8s ease .05s;
   }
   .stage.pushin .wideBlur, .stage.hero .wideBlur { opacity: 0; }
+
+  /* Video flight layer (v1.6): same geometry as the .bg layers (inset -4%). */
+  .flight {
+    position: absolute; inset: -4%; width: 108%; height: 108%;
+    object-fit: cover; opacity: 0; transition: opacity .45s ease;
+  }
+  .stage.flying .flight { opacity: 1; }
+  .stage.hero .flight { opacity: 0; transition: opacity .5s ease .35s; }
+  .stage.flying .wideBlur { opacity: 0; }
+  .stage.flying .wideSharp { opacity: 0; transition: opacity .3s ease .2s; }
+  .stage.hero .bgOut { transition: opacity .55s ease, transform .9s ease; }
   .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 64% 46% at 50% 50%, rgba(5,5,5,.58), rgba(5,5,5,.24) 55%, transparent 76%); opacity: 0; transition: opacity .8s ease .35s; }
   .stage.hero .shade { opacity: 1; }
 
