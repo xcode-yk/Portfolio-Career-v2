@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v2.8.1 — Manga Panel Hero (Tategaki + Scroll Cue Fix)</title>
+<title>Prototype v2.8.2 — Manga Panel Hero (Tablet: video tampil utuh)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -11,6 +11,17 @@
   body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #f4f4f4; }
 
   .stage { position: fixed; inset: 0; overflow: hidden; }
+
+  /* Tablet tone fill (v2.8.2): the full-bleed 16:9 media below is shown with
+     `contain` on tablet widths, so the frame is never cropped — the empty
+     letterbox area is filled with manga screentone instead of flat black. */
+  .fillTone {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1.35px),
+      linear-gradient(to bottom, rgba(255,255,255,.045), rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,.045));
+    background-size: 6px 6px, 100% 100%;
+  }
 
   /* Scene layers: only transform + opacity animate (smoothness rule).
      Blur lives on its own layer and fades by opacity — the filter itself never animates. */
@@ -145,6 +156,20 @@
     .scrollCue .arrow { width: 11px; height: 11px; }
   }
 
+  /* v2.8.2 tablet (641–1280px): the 16:9 video/stills are 16:9, but tablet
+     viewports are narrower (4:3, portrait) — `cover` cropped up to ~64% of
+     the frame width. On tablet the media is shown with `contain` instead,
+     so the whole village frame is visible; the -4% overscan and the 1.05
+     resting scale are removed here (they would re-crop the frame), while
+     the push-in zoom to 3.1 is kept. Desktop (>1280px, ~16:9, no crop)
+     and phones (<=640px, existing cover layout) are untouched. */
+  @media (min-width: 641px) and (max-width: 1280px) {
+    .fillTone { opacity: 1; }
+    .bg { inset: 0; background-size: contain; }
+    .wideSharp, .wideBlur { transform: scale(1); }
+    .flight { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  }
+
   /* Welcome */
   .welcome { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; cursor: pointer; transition: opacity .3s ease; z-index: 5; padding: 0 18px; text-align: center; }
   .stage:not(.state-welcome) .welcome { opacity: 0; pointer-events: none; }
@@ -232,6 +257,7 @@
 </head>
 <body>
   <div class="stage state-welcome" id="stage">
+    <div class="fillTone" aria-hidden="true"></div>
     <div class="bg wideSharp"></div>
     <video class="flight" id="flightVid" muted playsinline preload="auto" src="zoom-flight.mp4"></video>
     <div class="bg wideBlur"></div>
