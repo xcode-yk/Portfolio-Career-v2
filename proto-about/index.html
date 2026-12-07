@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.4 — Chapter 1 About (Select to Reveal)</title>
+<title>Prototype v1.5 — Chapter 1 About (Smooth Close)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -122,14 +122,26 @@
   }
   .panel h3 { margin-top: 8px; font-size: clamp(15px, 1.7vw, 18px); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
   .panel .company { margin-top: 3px; font-size: clamp(12px, 1.4vw, 14px); font-weight: 700; letter-spacing: .08em; color: #e8e8e8; }
-  .panel ul { margin-top: 12px; padding-left: 18px; list-style: square; }
+  .panel ul { margin-top: 0; padding-left: 18px; list-style: square; }
   .panel li { margin-top: 7px; font-size: clamp(13px, 1.5vw, 15px); line-height: 1.55; color: #f2f2f2; }
+  .panel li:first-child { margin-top: 12px; }
   .panel li::marker { color: #f4f4f4; }
 
   /* Select to reveal — the job description stays hidden until the panel
-     is clicked. `hidden` keeps it out of sight and out of the a11y tree;
-     keyframe animations run when it becomes displayed, and a short
-     fade-out runs before it is hidden again. */
+     is clicked. The description lives in a .desc wrapper whose rows
+     animate 0fr → 1fr over 0.45s, in sync with the grid columns, so the
+     panel height grows and shrinks smoothly instead of snapping:
+     `hidden` only removes the list from layout/a11y AFTER the collapse
+     finishes. `overflow: hidden` + `min-height: 0` on the list let the
+     row clip it down to zero height while closed. */
+  .panel .desc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s ease; }
+  .panel .desc > ul { overflow: hidden; min-height: 0; }
+  .panel.is-focused .desc { grid-template-rows: 1fr; }
+  /* On close the rows collapse FAST (0.25s) while the panel's own height
+     is locked to one explicit 0.45s ease curve (see clearFocus) — the
+     height then follows that curve no matter how the text reflows inside,
+     so the panel can never stretch or snap mid-close. */
+  .panel.closing .desc { transition: grid-template-rows .25s ease; }
   .panel ul[hidden] { display: none; }
   .panel.is-focused ul:not([hidden]) { animation: descIn .45s ease both; }
   .panel.is-focused ul:not([hidden]) li { animation: liIn .4s ease both; }
@@ -137,8 +149,6 @@
   .panel.is-focused ul:not([hidden]) li:nth-child(3) { animation-delay: .14s; }
   @keyframes descIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes liIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .panel ul.closing { animation: descOut .25s ease both; }
-  @keyframes descOut { to { opacity: 0; transform: translateY(6px); } }
 
   /* Hint under the panels — click/tap is the way to focus. */
   .focusHint {
@@ -151,8 +161,16 @@
      Trigger is click/tap, not hover, so it works on phones. */
   .panels { transition: grid-template-columns .45s ease; }
   .stage.landed .panels .panel {
-    transition: opacity .35s ease, transform .35s ease, filter .35s ease, box-shadow .35s ease;
+    transition: opacity .45s ease, transform .45s ease, filter .45s ease, box-shadow .45s ease;
     cursor: pointer;
+  }
+  /* While closing, the panel's height is driven by an explicit inline
+     height (H0 -> H1, see clearFocus), so it needs a height transition
+     in the same 0.45s ease as the columns/scale. (The earlier
+     .panels.closing-cols delay trick is gone: it never ran — the columns
+     snapped to their final widths in one frame instead of waiting.) */
+  .stage.landed .panels .panel.closing {
+    transition: opacity .45s ease, transform .45s ease, filter .45s ease, box-shadow .45s ease, height .45s ease;
   }
   @media (min-width: 901px) {
     .panels.has-focus.f0 { grid-template-columns: 1.4fr .8fr .8fr; }
@@ -182,8 +200,8 @@
   .panel.is-focused .closeBtn { display: block; }
   .panel:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
-    .panels, .stage.landed .panels .panel { transition-duration: .01ms !important; }
-    .panel.is-focused ul:not([hidden]), .panel.is-focused ul:not([hidden]) li, .panel ul.closing { animation: none !important; }
+    .panels, .stage.landed .panels .panel, .panel .desc { transition-duration: .01ms !important; }
+    .panel.is-focused ul:not([hidden]), .panel.is-focused ul:not([hidden]) li { animation: none !important; }
   }
 
   /* "Playing transition" chip — visible only while the video runs. */
@@ -260,11 +278,11 @@
           <p class="year">2021</p>
           <h3>Network Engineer</h3>
           <p class="company">PT Boombas Carlo Medianet</p>
-          <ul hidden aria-hidden="true">
+          <div class="desc"><ul hidden aria-hidden="true">
             <li>4–8 tickets a day, resolved in the field</li>
             <li>Installations, wireless towers &amp; fiber</li>
             <li>Hands-on with the network, every day</li>
-          </ul>
+          </ul></div>
         </article>
 
         <article class="panel fade d3">
@@ -273,11 +291,11 @@
           <p class="year">2024</p>
           <h3>Housekeeping, Public Area</h3>
           <p class="company">Griya Persada Hotel</p>
-          <ul hidden aria-hidden="true">
+          <div class="desc"><ul hidden aria-hidden="true">
             <li>A detour off the network</li>
             <li>Public-area housekeeping</li>
             <li>Not network work — a different craft</li>
-          </ul>
+          </ul></div>
         </article>
 
         <article class="panel fade d4">
@@ -286,11 +304,11 @@
           <p class="year">2025</p>
           <h3>Network Operation Engineer</h3>
           <p class="company">Biznet</p>
-          <ul hidden aria-hidden="true">
+          <div class="desc"><ul hidden aria-hidden="true">
             <li>3–7 maintenance tickets a day, under SLA</li>
             <li>ODP checks in the field</li>
             <li>Diagnosis with ping &amp; tracert</li>
-          </ul>
+          </ul></div>
         </article>
       </div>
 
@@ -374,36 +392,93 @@
   const hintDefault = hint ? hint.textContent : "";
   let focused = null;
 
+  function compactHeight(p) {
+    // This panel's own compact height (header only) at the width its
+    // column will have once closed. Measured off a throwaway clone:
+    // the live siblings are stretched to the focused row's height, so
+    // their offsetHeight is NOT the compact height.
+    const cs = getComputedStyle(panelsWrap);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const tracks = cs.gridTemplateColumns.trim().split(/\s+/).length;
+    const colW = tracks > 1
+      ? (panelsWrap.clientWidth - gap * (tracks - 1)) / tracks
+      : panelsWrap.clientWidth;
+    const c = p.cloneNode(true);
+    c.classList.remove("is-focused", "closing");
+    const cul = c.querySelector("ul");
+    if (cul) cul.hidden = true;
+    c.style.cssText = "position:fixed;left:-9999px;top:0;visibility:hidden;"
+      + "transform:none;width:" + colW + "px;height:auto;margin:0;";
+    document.body.appendChild(c);
+    const h = c.offsetHeight;
+    c.remove();
+    return h;
+  }
+  function closeTargetHeight() {
+    // Height the focused panel will render at once closed. In a
+    // multi-column grid the row is as tall as its tallest panel and the
+    // panels stretch to it, so the target is the MAX of the three
+    // panels' own compact heights — a short panel's own content height
+    // would leave it short and it would pop up when the lock is
+    // released. In a single-column layout each panel is its own row,
+    // so the target is the focused panel's own compact height.
+    const own = compactHeight(focused);
+    const tracks = getComputedStyle(panelsWrap).gridTemplateColumns.trim().split(/\s+/).length;
+    if (tracks <= 1) return own;
+    return Math.max(own, ...panels.filter((q) => q !== focused).map(compactHeight));
+  }
   function clearFocus() {
     if (!focused) return;
     const p = focused, ul = p.querySelector("ul");
+    // Lock the height explicitly and animate it H0 -> H1 over 0.45s.
+    // border-box is global, so offsetHeight IS the height value. H1 is
+    // the height the panel will render at once closed (see
+    // closeTargetHeight). The height then follows ONE monotonic ease
+    // curve whatever the text does inside (columns narrowing, header
+    // re-wrapping), so the panel can never stretch down or snap back
+    // mid-close. The columns use their plain 0.45s transition — no
+    // delay trick (it never ran: the columns snapped to final widths
+    // in one frame).
+    const h0 = p.offsetHeight;
+    const h1 = closeTargetHeight();
     p.classList.remove("is-focused");
+    p.classList.add("closing");
     p.setAttribute("aria-expanded", "false");
     focused = null;
     panelsWrap.classList.remove("has-focus", "f0", "f1", "f2");
+    p.style.height = h0 + "px";
+    void p.offsetHeight; // commit h0 so the h0 -> h1 transition runs
+    p.style.height = h1 + "px";
     if (hint) hint.textContent = hintDefault;
-    // Fade the description out, then hide it properly (hidden + aria-hidden).
-    if (ul && !ul.hidden) {
-      ul.classList.add("closing");
-      clearTimeout(ul._hideTimer);
-      ul._hideTimer = setTimeout(() => {
+    // After the 0.45s height transition: drop the lock, drop .closing,
+    // and only then hide the list from layout/a11y.
+    clearTimeout(p._closeTimer);
+    p._closeTimer = setTimeout(() => {
+      p.classList.remove("closing");
+      p.style.height = "";
+      if (ul && !ul.hidden) {
         ul.hidden = true;
         ul.setAttribute("aria-hidden", "true");
-        ul.classList.remove("closing");
-      }, 250);
-    }
+      }
+    }, 500);
   }
   function setFocus(p) {
     if (!landed) return; // panels are invisible during the transition
     if (focused === p) { clearFocus(); return; }
     clearFocus();
+    // A fresh focus animates columns + rows together: drop any close
+    // state a previous close left behind (explicit height lock,
+    // .closing, pending close timer).
+    clearTimeout(p._closeTimer);
+    p.classList.remove("closing");
+    p.style.height = "";
     focused = p;
     const i = panels.indexOf(p);
     const ul = p.querySelector("ul");
-    clearTimeout(ul._hideTimer);
-    ul.classList.remove("closing");
+    const desc = p.querySelector(".desc");
     ul.hidden = false;
     ul.setAttribute("aria-hidden", "false");
+    void desc.offsetHeight; // commit the 0fr state so the row transition runs
     p.classList.add("is-focused");
     p.setAttribute("aria-expanded", "true");
     panelsWrap.classList.add("has-focus", "f" + i);
