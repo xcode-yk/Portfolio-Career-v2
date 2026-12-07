@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1 — Chapter 1 About (Valley Transition)</title>
+<title>Prototype v1.1 — Chapter 1 About (Valley Ambient)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -28,6 +28,15 @@
     opacity: 0; transition: opacity .5s ease;
   }
   .stage.landed .bgEnd { opacity: 1; }
+
+  /* Ambient living loop: fades in over the still once the transition lands.
+     The still stays underneath as poster/fallback (and for reduced motion). */
+  .ambVid {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; z-index: 0;
+    opacity: 0; transition: opacity .5s ease;
+  }
+  .stage.landed.ambOn .ambVid { opacity: 1; }
 
   /* Dark shade so the panels stay readable over the bright valley. */
   .shade {
@@ -173,6 +182,7 @@
 <body>
   <div class="stage" id="stage">
     <div class="bgEnd" aria-hidden="true"></div>
+    <video class="ambVid" id="ambVid" muted playsinline loop preload="auto" src="assets/valley-ambient.mp4"></video>
     <video class="transVid" id="transVid" muted playsinline autoplay preload="auto" src="assets/valley-transition.mp4"></video>
     <div class="shade" aria-hidden="true"></div>
     <div class="halftone" aria-hidden="true"></div>
@@ -237,20 +247,46 @@
 <script>
   const stage = document.getElementById("stage");
   const vid = document.getElementById("transVid");
+  const amb = document.getElementById("ambVid");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let landed = false, safetyTimer = null;
+  let landed = false, safetyTimer = null, ambTimer = null;
+
+  // The ambient loop is a different render of the same aerial frame
+  // (measured mean frame diff ~24/255 vs the transition's last frame),
+  // so it crossfades in over the still instead of cutting hard.
+  function startAmbient() {
+    if (reduced) return;
+    amb.currentTime = 0;
+    const p = amb.play();
+    if (p) p.catch(() => {});
+    clearTimeout(ambTimer);
+    ambTimer = setTimeout(() => {
+      if (!amb.paused && amb.currentTime > 0) stage.classList.add("ambOn");
+    }, 600);
+  }
+  amb.addEventListener("playing", () => stage.classList.add("ambOn"));
+  amb.addEventListener("error", () => stage.classList.remove("ambOn"));
+
+  function stopAmbient() {
+    clearTimeout(ambTimer);
+    stage.classList.remove("ambOn");
+    amb.pause();
+    amb.currentTime = 0;
+  }
 
   function land() {
     if (landed) return;
     landed = true;
     stage.classList.add("landed");
     clearTimeout(safetyTimer);
+    startAmbient();
     setTimeout(() => { vid.pause(); }, 700);
   }
 
   function playTransition() {
     landed = false;
     stage.classList.remove("landed");
+    stopAmbient();
     clearTimeout(safetyTimer);
     vid.currentTime = 0;
     const p = vid.play();
