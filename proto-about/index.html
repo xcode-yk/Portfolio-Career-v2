@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.3 — Chapter 1 About (Panel Focus)</title>
+<title>Prototype v1.4 — Chapter 1 About (Select to Reveal)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -126,6 +126,20 @@
   .panel li { margin-top: 7px; font-size: clamp(13px, 1.5vw, 15px); line-height: 1.55; color: #f2f2f2; }
   .panel li::marker { color: #f4f4f4; }
 
+  /* Select to reveal — the job description stays hidden until the panel
+     is clicked. `hidden` keeps it out of sight and out of the a11y tree;
+     keyframe animations run when it becomes displayed, and a short
+     fade-out runs before it is hidden again. */
+  .panel ul[hidden] { display: none; }
+  .panel.is-focused ul:not([hidden]) { animation: descIn .45s ease both; }
+  .panel.is-focused ul:not([hidden]) li { animation: liIn .4s ease both; }
+  .panel.is-focused ul:not([hidden]) li:nth-child(2) { animation-delay: .07s; }
+  .panel.is-focused ul:not([hidden]) li:nth-child(3) { animation-delay: .14s; }
+  @keyframes descIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes liIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .panel ul.closing { animation: descOut .25s ease both; }
+  @keyframes descOut { to { opacity: 0; transform: translateY(6px); } }
+
   /* Hint under the panels — click/tap is the way to focus. */
   .focusHint {
     margin-top: 20px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
@@ -169,6 +183,7 @@
   .panel:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
     .panels, .stage.landed .panels .panel { transition-duration: .01ms !important; }
+    .panel.is-focused ul:not([hidden]), .panel.is-focused ul:not([hidden]) li, .panel ul.closing { animation: none !important; }
   }
 
   /* "Playing transition" chip — visible only while the video runs. */
@@ -245,7 +260,7 @@
           <p class="year">2021</p>
           <h3>Network Engineer</h3>
           <p class="company">PT Boombas Carlo Medianet</p>
-          <ul>
+          <ul hidden aria-hidden="true">
             <li>4–8 tickets a day, resolved in the field</li>
             <li>Installations, wireless towers &amp; fiber</li>
             <li>Hands-on with the network, every day</li>
@@ -258,7 +273,7 @@
           <p class="year">2024</p>
           <h3>Housekeeping, Public Area</h3>
           <p class="company">Griya Persada Hotel</p>
-          <ul>
+          <ul hidden aria-hidden="true">
             <li>A detour off the network</li>
             <li>Public-area housekeeping</li>
             <li>Not network work — a different craft</li>
@@ -271,7 +286,7 @@
           <p class="year">2025</p>
           <h3>Network Operation Engineer</h3>
           <p class="company">Biznet</p>
-          <ul>
+          <ul hidden aria-hidden="true">
             <li>3–7 maintenance tickets a day, under SLA</li>
             <li>ODP checks in the field</li>
             <li>Diagnosis with ping &amp; tracert</li>
@@ -279,7 +294,7 @@
         </article>
       </div>
 
-      <p class="focusHint fade d4">Klik panel untuk fokus · klik lagi untuk kembali</p>
+      <p class="focusHint fade d4">Klik panel untuk membuka deskripsi…</p>
 
       <div class="navRow fade d4">
         <a class="back2" href="../proto-hero/">← PROTO-HERO</a>
@@ -361,11 +376,22 @@
 
   function clearFocus() {
     if (!focused) return;
-    focused.classList.remove("is-focused");
-    focused.setAttribute("aria-expanded", "false");
+    const p = focused, ul = p.querySelector("ul");
+    p.classList.remove("is-focused");
+    p.setAttribute("aria-expanded", "false");
     focused = null;
     panelsWrap.classList.remove("has-focus", "f0", "f1", "f2");
     if (hint) hint.textContent = hintDefault;
+    // Fade the description out, then hide it properly (hidden + aria-hidden).
+    if (ul && !ul.hidden) {
+      ul.classList.add("closing");
+      clearTimeout(ul._hideTimer);
+      ul._hideTimer = setTimeout(() => {
+        ul.hidden = true;
+        ul.setAttribute("aria-hidden", "true");
+        ul.classList.remove("closing");
+      }, 250);
+    }
   }
   function setFocus(p) {
     if (!landed) return; // panels are invisible during the transition
@@ -373,10 +399,15 @@
     clearFocus();
     focused = p;
     const i = panels.indexOf(p);
+    const ul = p.querySelector("ul");
+    clearTimeout(ul._hideTimer);
+    ul.classList.remove("closing");
+    ul.hidden = false;
+    ul.setAttribute("aria-hidden", "false");
     p.classList.add("is-focused");
     p.setAttribute("aria-expanded", "true");
     panelsWrap.classList.add("has-focus", "f" + i);
-    if (hint) hint.textContent = "Panel difokuskan — klik lagi, ✕, atau Esc untuk kembali";
+    if (hint) hint.textContent = "Klik lagi / ✕ / Esc untuk menutup";
     if (!reduced) p.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   panels.forEach((p) => {
