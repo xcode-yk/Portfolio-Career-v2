@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v2.7 — Welcome to Hero (Bold Tagline)</title>
+<title>Prototype v2.8 — Manga Panel Hero</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -56,6 +56,71 @@
     mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.75) 100%);
   }
   .stage.hero .heroTone { opacity: 1; }
+
+  /* v2.8 manga panel hero: frame, narration box, speed lines, tategaki, halftone, sumi, tone seam */
+  .heroFrame { position: absolute; inset: 14px; z-index: 5; border: 3px solid #f4f4f4; pointer-events: none; opacity: 0; transition: opacity .7s ease .25s; }
+  .heroFrame::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(244,244,244,.65); }
+  .stage.hero .heroFrame { opacity: 1; }
+  .heroHalftone {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .8s ease .4s;
+    background-image: radial-gradient(circle, rgba(255,255,255,.14) 1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+  }
+  .stage.hero .heroHalftone { opacity: 1; }
+  .toneSeam {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .8s ease .5s;
+    background-image: radial-gradient(circle, rgba(255,255,255,.16) 1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  }
+  .stage.hero .toneSeam { opacity: 1; }
+  .speedlines {
+    position: absolute; left: 50%; top: 50%; width: 150vmin; height: 150vmin; z-index: 0; pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.12);
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.45) 0deg 2deg, transparent 2deg 8deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 72%);
+    mask-image: radial-gradient(circle, #000 0%, transparent 72%);
+    opacity: 0; transition: opacity .6s ease .35s, transform .9s ease .35s;
+  }
+  .stage.hero .speedlines { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .narration {
+    position: relative; z-index: 1; width: min(780px, calc(100vw - 44px));
+    border: 3px solid #f4f4f4; background: rgba(6,6,6,.84);
+    padding: 30px 36px 32px;
+    box-shadow: 0 0 0 1px rgba(6,6,6,.9), 0 10px 40px rgba(0,0,0,.55);
+  }
+  .hero .fade.d0 { transition-delay: .05s; }
+  .sfx {
+    position: absolute; top: -15px; right: 16px; z-index: 2;
+    font-size: clamp(15px, 2vw, 21px); font-weight: 800; letter-spacing: .1em; color: #0a0a0a;
+    background: #f4f4f4; border: 2px solid #0a0a0a; padding: 3px 10px 4px;
+    box-shadow: 2px 2px 0 rgba(0,0,0,.55);
+    transform: rotate(-6deg); opacity: 0; transition: opacity .5s ease .65s;
+  }
+  .stage.hero .sfx { opacity: 1; }
+  .hvtext {
+    position: absolute; z-index: 6; color: #fff; writing-mode: vertical-rl; letter-spacing: .42em;
+    font-size: clamp(12px, 1.7vw, 17px); font-weight: 600; text-shadow: 0 1px 0 rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.8), 0 2px 6px rgba(0,0,0,.65);
+    opacity: 0; transition: opacity .6s ease .5s; pointer-events: none;
+  }
+  .hvtext.right { right: 36px; top: 50%; transform: translateY(-50%); }
+  .hvtext.left { left: 36px; top: 50%; transform: translateY(-50%); font-size: clamp(10px, 1.4vw, 14px); }
+  .stage.hero .hvtext { opacity: .95; }
+  .sumi { position: absolute; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .8s ease .8s; }
+  .sumi.a { left: 26px; bottom: 26px; width: clamp(110px, 15vw, 190px); }
+  .sumi.b { right: 26px; top: 26px; width: clamp(90px, 12vw, 160px); transform: rotate(180deg); }
+  .stage.hero .sumi { opacity: .92; }
+  @media (max-width: 640px) {
+    .heroFrame { inset: 10px; }
+    .hvtext.left { display: none; }
+    .hvtext.right { top: 22px; left: 22px; right: auto; transform: none; font-size: 12px; }
+    .sumi.a { width: 92px; left: 20px; bottom: 20px; }
+    .sumi.b { width: 78px; right: 20px; top: 20px; }
+    .narration { padding: 22px 20px 24px; }
+  }
 
   /* Welcome */
   .welcome { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; cursor: pointer; transition: opacity .3s ease; z-index: 5; padding: 0 18px; text-align: center; }
@@ -150,13 +215,24 @@
     <div class="bg bgOut"></div>
     <div class="shade"></div>
     <div class="heroTone" aria-hidden="true"></div>
+    <div class="heroHalftone" aria-hidden="true"></div>
+    <div class="toneSeam" aria-hidden="true"></div>
+    <div class="heroFrame" aria-hidden="true"></div>
 
     <div class="hero" aria-hidden="true">
-      <h2 class="fade d1">Ryan Fahri Atanto</h2>
-      <p class="role fade d2">Network Operation Engineer</p>
-      <p class="tag"><span id="typed"></span><span class="caret" id="caret" style="display:none"></span></p>
+      <div class="speedlines" aria-hidden="true"></div>
+      <div class="narration fade d0">
+        <span class="sfx" aria-hidden="true">ドドン</span>
+        <h2 class="fade d1">Ryan Fahri Atanto</h2>
+        <p class="role fade d2">Network Operation Engineer</p>
+        <p class="tag"><span id="typed"></span><span class="caret" id="caret" style="display:none"></span></p>
+      </div>
     </div>
 
+    <p class="hvtext right" aria-hidden="true">第一話</p>
+    <p class="hvtext left" aria-hidden="true">ポートフォリオ</p>
+    <img class="sumi a" src="assets/ink-splash.png" alt="" aria-hidden="true">
+    <img class="sumi b" src="assets/ink-splash-dark.png" alt="" aria-hidden="true">
     <div class="tone" aria-hidden="true"></div>
     <div class="wframe" aria-hidden="true"></div>
     <div class="splat a" aria-hidden="true"></div>
