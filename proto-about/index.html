@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.1 — Chapter 1 About (Valley Ambient)</title>
+<title>Prototype v1.3 — Chapter 1 About (Panel Focus)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -126,6 +126,51 @@
   .panel li { margin-top: 7px; font-size: clamp(13px, 1.5vw, 15px); line-height: 1.55; color: #f2f2f2; }
   .panel li::marker { color: #f4f4f4; }
 
+  /* Hint under the panels — click/tap is the way to focus. */
+  .focusHint {
+    margin-top: 20px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+    color: #e8e8e8; text-shadow: 0 1px 2px rgba(0,0,0,.95);
+  }
+
+  /* Direction C — click/tap a panel to focus it (manga-reader focus mode).
+     Focused panel grows (wider grid column + slight scale); the other two dim.
+     Trigger is click/tap, not hover, so it works on phones. */
+  .panels { transition: grid-template-columns .45s ease; }
+  .stage.landed .panels .panel {
+    transition: opacity .35s ease, transform .35s ease, filter .35s ease, box-shadow .35s ease;
+    cursor: pointer;
+  }
+  @media (min-width: 901px) {
+    .panels.has-focus.f0 { grid-template-columns: 1.4fr .8fr .8fr; }
+    .panels.has-focus.f1 { grid-template-columns: .8fr 1.4fr .8fr; }
+    .panels.has-focus.f2 { grid-template-columns: .8fr .8fr 1.4fr; }
+  }
+  .stage.landed .content .panels.has-focus .panel:not(.is-focused) {
+    opacity: .38; filter: saturate(.4) brightness(.6); transform: scale(.97);
+  }
+  .stage.landed .content .panel.is-focused {
+    transform: scale(1.05); z-index: 3;
+    box-shadow: 0 0 0 2px #f4f4f4, 0 18px 60px rgba(0,0,0,.7);
+  }
+  @media (max-width: 900px) {
+    .stage.landed .content .panel.is-focused { transform: scale(1.02); }
+  }
+  /* Desktop hover is a hint only — never the trigger. */
+  @media (hover: hover) and (min-width: 901px) {
+    .stage.landed .content .panels:not(.has-focus) .panel:hover { transform: translateY(-4px); }
+  }
+  .panel .closeBtn {
+    display: none; position: absolute; top: 10px; right: 10px; z-index: 5;
+    width: 28px; height: 28px; padding: 0; cursor: pointer;
+    background: #0a0a0a; color: #fff; border: 2px solid #f4f4f4;
+    font-size: 14px; line-height: 1; font-weight: 800;
+  }
+  .panel.is-focused .closeBtn { display: block; }
+  .panel:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .panels, .stage.landed .panels .panel { transition-duration: .01ms !important; }
+  }
+
   /* "Playing transition" chip — visible only while the video runs. */
   .playing {
     position: fixed; left: 50%; bottom: 34px; z-index: 7; transform: translateX(-50%);
@@ -196,6 +241,7 @@
       <div class="panels">
         <article class="panel fade d3">
           <span class="num">01</span>
+          <button type="button" class="closeBtn" aria-label="Tutup fokus">✕</button>
           <p class="year">2021</p>
           <h3>Network Engineer</h3>
           <p class="company">PT Boombas Carlo Medianet</p>
@@ -208,6 +254,7 @@
 
         <article class="panel fade d3">
           <span class="num">02</span>
+          <button type="button" class="closeBtn" aria-label="Tutup fokus">✕</button>
           <p class="year">2024</p>
           <h3>Housekeeping, Public Area</h3>
           <p class="company">Griya Persada Hotel</p>
@@ -220,6 +267,7 @@
 
         <article class="panel fade d4">
           <span class="num">03</span>
+          <button type="button" class="closeBtn" aria-label="Tutup fokus">✕</button>
           <p class="year">2025</p>
           <h3>Network Operation Engineer</h3>
           <p class="company">Biznet</p>
@@ -230,6 +278,8 @@
           </ul>
         </article>
       </div>
+
+      <p class="focusHint fade d4">Klik panel untuk fokus · klik lagi untuk kembali</p>
 
       <div class="navRow fade d4">
         <a class="back2" href="../proto-hero/">← PROTO-HERO</a>
@@ -285,6 +335,7 @@
 
   function playTransition() {
     landed = false;
+    clearFocus();
     stage.classList.remove("landed");
     stopAmbient();
     clearTimeout(safetyTimer);
@@ -297,6 +348,58 @@
 
   vid.addEventListener("ended", land);
   vid.addEventListener("error", land);
+
+  /* Direction C — click/tap a panel to focus it (manga-reader focus mode).
+     Click/tap is the trigger (works on phones); hover is only a hint.
+     Click the focused panel again, the ✕ button, outside the panels,
+     or Esc to return to the normal 3-panel view. */
+  const panelsWrap = document.querySelector(".panels");
+  const panels = [...document.querySelectorAll(".panel")];
+  const hint = document.querySelector(".focusHint");
+  const hintDefault = hint ? hint.textContent : "";
+  let focused = null;
+
+  function clearFocus() {
+    if (!focused) return;
+    focused.classList.remove("is-focused");
+    focused.setAttribute("aria-expanded", "false");
+    focused = null;
+    panelsWrap.classList.remove("has-focus", "f0", "f1", "f2");
+    if (hint) hint.textContent = hintDefault;
+  }
+  function setFocus(p) {
+    if (!landed) return; // panels are invisible during the transition
+    if (focused === p) { clearFocus(); return; }
+    clearFocus();
+    focused = p;
+    const i = panels.indexOf(p);
+    p.classList.add("is-focused");
+    p.setAttribute("aria-expanded", "true");
+    panelsWrap.classList.add("has-focus", "f" + i);
+    if (hint) hint.textContent = "Panel difokuskan — klik lagi, ✕, atau Esc untuk kembali";
+    if (!reduced) p.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  panels.forEach((p) => {
+    p.setAttribute("tabindex", "0");
+    p.setAttribute("role", "button");
+    p.setAttribute("aria-expanded", "false");
+    p.addEventListener("click", (e) => {
+      if (e.target.closest(".closeBtn")) return;
+      setFocus(p);
+    });
+    p.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFocus(p); }
+      if (e.key === "Escape") { e.preventDefault(); clearFocus(); p.blur(); }
+    });
+  });
+  document.querySelectorAll(".closeBtn").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    clearFocus();
+  }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") clearFocus(); });
+  document.querySelector(".content").addEventListener("click", (e) => {
+    if (!e.target.closest(".panel")) clearFocus();
+  });
 
   document.querySelectorAll(".replay, .replay2").forEach((b) => b.addEventListener("click", playTransition));
 
