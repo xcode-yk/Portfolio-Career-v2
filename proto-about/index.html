@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.6 — Chapter 1 About (Tablet: video tampil utuh)</title>
+<title>Prototype v1.7 — Chapter 1 About ([ SELECT ] di dalam panel)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -166,11 +166,29 @@
   @keyframes descIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes liIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  /* Hint under the panels — click/tap is the way to focus. */
-  .focusHint {
-    margin-top: 20px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
-    color: #e8e8e8; text-shadow: 0 1px 2px rgba(0,0,0,.95);
+  /* "[ SELECT ]" prompt inside each panel — the tap invitation, shown
+     while the panel is still collapsed (replaces the old hint line under
+     the panels). It lives in a .selectWrap whose rows animate 1fr → 0fr
+     over 0.45s, mirroring .desc's 0fr → 1fr: on open the prompt collapses
+     while the description expands, so the panel height moves on ONE
+     smooth curve with no dip; on close the wrap expands back inside the
+     explicit height lock. Spacing is padding (inside the clipped box),
+     not margin, so nothing is left over once collapsed. The gentle pulse
+     is the invitation to tap — nothing louder. */
+  .panel .selectWrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s ease; }
+  .panel .selectWrap > .selectPrompt { overflow: hidden; min-height: 0; }
+  .panel.is-focused .selectWrap { grid-template-rows: 0fr; }
+  .selectPrompt {
+    font-size: 12px; font-weight: 800; letter-spacing: .28em;
+    text-transform: uppercase; color: #f4f4f4; line-height: 1.4; white-space: nowrap;
+    animation: selectPulse 2.2s ease-in-out infinite;
   }
+  /* The 14px gap below the company line lives on the inner span — i.e.
+     INSIDE the prompt's clipped content box. (Padding on the <p> itself
+     would not collapse: it is part of the item's own box, so the row
+     stopped at exactly 14px instead of 0.) */
+  .selectPrompt span { display: block; padding-top: 14px; }
+  @keyframes selectPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 
   /* Direction C — click/tap a panel to focus it (manga-reader focus mode).
      Focused panel grows (wider grid column + slight scale); the other two dim.
@@ -216,8 +234,9 @@
   .panel.is-focused .closeBtn { display: block; }
   .panel:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
-    .panels, .stage.landed .panels .panel, .panel .desc { transition-duration: .01ms !important; }
+    .panels, .stage.landed .panels .panel, .panel .desc, .panel .selectWrap { transition-duration: .01ms !important; }
     .panel.is-focused ul:not([hidden]), .panel.is-focused ul:not([hidden]) li { animation: none !important; }
+    .selectPrompt { animation: none !important; }
   }
 
   /* "Playing transition" chip — visible only while the video runs. */
@@ -308,6 +327,7 @@
           <p class="year">2021</p>
           <h3>Network Engineer</h3>
           <p class="company">PT Boombas Carlo Medianet</p>
+          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>[ SELECT ]</span></p></div>
           <div class="desc"><ul hidden aria-hidden="true">
             <li>4–8 tickets a day, resolved in the field</li>
             <li>Installations, wireless towers &amp; fiber</li>
@@ -321,6 +341,7 @@
           <p class="year">2024</p>
           <h3>Housekeeping, Public Area</h3>
           <p class="company">Griya Persada Hotel</p>
+          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>[ SELECT ]</span></p></div>
           <div class="desc"><ul hidden aria-hidden="true">
             <li>A detour off the network</li>
             <li>Public-area housekeeping</li>
@@ -334,6 +355,7 @@
           <p class="year">2025</p>
           <h3>Network Operation Engineer</h3>
           <p class="company">Biznet</p>
+          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>[ SELECT ]</span></p></div>
           <div class="desc"><ul hidden aria-hidden="true">
             <li>3–7 maintenance tickets a day, under SLA</li>
             <li>ODP checks in the field</li>
@@ -341,8 +363,6 @@
           </ul></div>
         </article>
       </div>
-
-      <p class="focusHint fade d4">Klik panel untuk membuka deskripsi…</p>
 
       <div class="navRow fade d4">
         <a class="back2" href="../proto-hero/">← PROTO-HERO</a>
@@ -418,8 +438,6 @@
      or Esc to return to the normal 3-panel view. */
   const panelsWrap = document.querySelector(".panels");
   const panels = [...document.querySelectorAll(".panel")];
-  const hint = document.querySelector(".focusHint");
-  const hintDefault = hint ? hint.textContent : "";
   let focused = null;
 
   function compactHeight(p) {
@@ -479,7 +497,6 @@
     p.style.height = h0 + "px";
     void p.offsetHeight; // commit h0 so the h0 -> h1 transition runs
     p.style.height = h1 + "px";
-    if (hint) hint.textContent = hintDefault;
     // After the 0.45s height transition: drop the lock, drop .closing,
     // and only then hide the list from layout/a11y.
     clearTimeout(p._closeTimer);
@@ -512,7 +529,6 @@
     p.classList.add("is-focused");
     p.setAttribute("aria-expanded", "true");
     panelsWrap.classList.add("has-focus", "f" + i);
-    if (hint) hint.textContent = "Klik lagi / ✕ / Esc untuk menutup";
     if (!reduced) p.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   panels.forEach((p) => {
