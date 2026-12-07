@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v2.8 — Manga Panel Hero</title>
+<title>Prototype v2.8.1 — Manga Panel Hero (Tategaki + Scroll Cue Fix)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -103,7 +103,9 @@
   .stage.hero .sfx { opacity: 1; }
   .hvtext {
     position: absolute; z-index: 6; color: #fff; writing-mode: vertical-rl; letter-spacing: .42em;
-    font-size: clamp(12px, 1.7vw, 17px); font-weight: 600; text-shadow: 0 1px 0 rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.8), 0 2px 6px rgba(0,0,0,.65);
+    font-size: clamp(12px, 1.7vw, 17px); font-weight: 700; text-shadow: 0 1px 0 rgba(0,0,0,.85);
+    background: rgba(6,6,6,.82); border: 2px solid #f4f4f4; padding: 12px 7px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
     opacity: 0; transition: opacity .6s ease .5s; pointer-events: none;
   }
   .hvtext.right { right: 36px; top: 50%; transform: translateY(-50%); }
@@ -113,6 +115,24 @@
   .sumi.a { left: 26px; bottom: 26px; width: clamp(110px, 15vw, 190px); }
   .sumi.b { right: 26px; top: 26px; width: clamp(90px, 12vw, 160px); transform: rotate(180deg); }
   .stage.hero .sumi { opacity: .92; }
+  /* v2.8.1 scroll cue: never existed in proto-hero before (git log -S scroll: 0 hits) —
+     added new, manga-styled, bottom-centre of the hero, above the tone seam. */
+  .scrollCue {
+    position: absolute; left: 50%; bottom: 34px; z-index: 7; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    background: rgba(6,6,6,.82); border: 2px solid #f4f4f4; padding: 9px 14px 11px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
+    opacity: 0; transition: opacity .6s ease 1s; pointer-events: none;
+  }
+  .stage.hero .scrollCue { opacity: 1; animation: cueBob 1.6s ease-in-out infinite; }
+  @keyframes cueBob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(7px); } }
+  .scrollCue span {
+    font-size: 11px; font-weight: 700; letter-spacing: .42em; color: #fff;
+  }
+  .scrollCue .arrow {
+    width: 13px; height: 13px; border-right: 2.5px solid #fff; border-bottom: 2.5px solid #fff;
+    transform: rotate(45deg);
+  }
   @media (max-width: 640px) {
     .heroFrame { inset: 10px; }
     .hvtext.left { display: none; }
@@ -120,6 +140,9 @@
     .sumi.a { width: 92px; left: 20px; bottom: 20px; }
     .sumi.b { width: 78px; right: 20px; top: 20px; }
     .narration { padding: 22px 20px 24px; }
+    .scrollCue { bottom: 64px; padding: 8px 12px 10px; }
+    .scrollCue span { font-size: 10px; }
+    .scrollCue .arrow { width: 11px; height: 11px; }
   }
 
   /* Welcome */
@@ -233,6 +256,7 @@
     <p class="hvtext left" aria-hidden="true">ポートフォリオ</p>
     <img class="sumi a" src="assets/ink-splash.png" alt="" aria-hidden="true">
     <img class="sumi b" src="assets/ink-splash-dark.png" alt="" aria-hidden="true">
+    <div class="scrollCue" aria-hidden="true"><span>SCROLL</span><i class="arrow"></i></div>
     <div class="tone" aria-hidden="true"></div>
     <div class="wframe" aria-hidden="true"></div>
     <div class="splat a" aria-hidden="true"></div>
