@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prototype v1.5 — Chapter 1 About (Smooth Close)</title>
+<title>Prototype v1.6 — Chapter 1 About (Tablet: video tampil utuh)</title>
 <style>
   @font-face { font-family: "AntonLocal"; src: url("Anton-Regular.ttf") format("truetype"); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -11,6 +11,22 @@
   body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #f4f4f4; }
 
   .stage { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; }
+
+  /* Tablet tone fill (v1.6, same pattern as hero v2.8.2): the full-bleed
+     16:9 media below is shown with `contain` on tablet widths, so the
+     frame is never cropped — the empty letterbox area is filled with manga
+     screentone instead of flat black. position: fixed like the other
+     layers here (the .stage scrolls, so absolute would not cover the
+     viewport). z-index 0, below the videos (bgEnd/ambVid z-index 0 but
+     later in the DOM; transVid z-index 1), so it only shows through the
+     letterbox area where the video is transparent. */
+  .fillTone {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1.35px),
+      linear-gradient(to bottom, rgba(255,255,255,.045), rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,.045));
+    background-size: 6px 6px, 100% 100%;
+  }
 
   /* Transition video layer: full-bleed, object-fit cover. */
   .transVid {
@@ -255,10 +271,24 @@
     .replay, .back { display: none; }
     .navRow { display: flex; justify-content: space-between; gap: 10px; margin-top: 28px; }
   }
+
+  /* v1.6 tablet (641–1280px): the 16:9 videos/still are 16:9, but tablet
+     viewports are narrower (4:3, portrait) — `cover` cropped up to ~61% of
+     the frame width (only the middle waterfall strip stayed visible in
+     portrait). On tablet the media is shown with `contain` instead, so the
+     whole valley frame (both statues) is visible; the letterbox is filled
+     by .fillTone above. Desktop (>1280px, ~16:9, no crop) and phones
+     (<=640px, existing cover layout) are untouched. */
+  @media (min-width: 641px) and (max-width: 1280px) {
+    .fillTone { opacity: 1; }
+    .transVid, .ambVid { object-fit: contain; }
+    .bgEnd { background-size: contain; }
+  }
 </style>
 </head>
 <body>
   <div class="stage" id="stage">
+    <div class="fillTone" aria-hidden="true"></div>
     <div class="bgEnd" aria-hidden="true"></div>
     <video class="ambVid" id="ambVid" muted playsinline loop preload="auto" src="assets/valley-ambient.mp4"></video>
     <video class="transVid" id="transVid" muted playsinline autoplay preload="auto" src="assets/valley-transition.mp4"></video>
