@@ -212,7 +212,7 @@
        sits between two real panels instead of black. They sit above the
        .bg stills (z-index 1) and below the video, hero and welcome. */
     .mPanel {
-      display: flex; position: absolute; left: 0; right: 0; z-index: 4;
+      display: flex; position: absolute; left: 0; right: 0; z-index: 6;
       flex-direction: column; align-items: center; justify-content: center;
       gap: 6px; pointer-events: none; overflow: hidden;
       color: #f4f4f4; text-align: center;
@@ -241,11 +241,14 @@
     .stage { background: #060606 url("../proto-hero/village-out-blur.webp") center / cover no-repeat; }
     /* On phones the hero speedlines/halftone used to radiate across the
        whole screen and wash the top/bottom panels out to black dots.
-       Shrink the speedlines to the middle band and tone the halftone
-       down, so the panels stay readable. */
-    .speedlines { width: 95vmin; height: 95vmin; }
-    .stage.hero .heroHalftone { opacity: .35; }
-    .stage.hero .heroTone { opacity: .5; }
+       User feedback: speedlines make the phone visual ugly, and the
+       bottom-centre chip is covered by the tones. So on phones the
+       speedlines are gone entirely, and the tone layers are off in
+       hero — the panels must stay clean. */
+    .speedlines { display: none; }
+    .stage.hero .heroHalftone { opacity: 0; }
+    .stage.hero .heroTone { opacity: 0; }
+    .stage.hero .toneSeam { opacity: 0; }
   }
 
   /* Welcome */
