@@ -212,29 +212,33 @@
        sits between two real panels instead of black. They sit above the
        .bg stills (z-index 1) and below the video, hero and welcome. */
     .mPanel {
-      display: flex; position: absolute; left: 0; right: 0; z-index: 1;
+      display: flex; position: absolute; left: 0; right: 0; z-index: 2;
       flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; pointer-events: none; overflow: hidden;
+      gap: 6px; pointer-events: none; overflow: hidden;
       color: #f4f4f4; text-align: center;
     }
     .mPanel.top {
-      top: 0; height: 30vh; border-bottom: 3px solid #f4f4f4;
+      top: 0; height: 34vh; border-bottom: 3px solid #f4f4f4;
       background-image:
         linear-gradient(rgba(6,6,6,.35), rgba(6,6,6,.15) 45%, rgba(6,6,6,.55)),
         url("../proto-hero/village-out-blur.webp");
       background-size: cover, cover; background-position: center 18%, center 18%;
     }
     .mPanel.bottom {
-      bottom: 0; height: 30vh; border-top: 3px solid #f4f4f4;
-      background-color: #060606;
+      bottom: 0; height: 34vh; border-top: 3px solid #f4f4f4;
       background-image:
-        radial-gradient(circle, rgba(255,255,255,.16) 1px, transparent 1.35px),
-        linear-gradient(to top, rgba(255,255,255,.07), rgba(255,255,255,0) 60%);
-      background-size: 6px 6px, 100% 100%;
+        linear-gradient(rgba(6,6,6,.55), rgba(6,6,6,.35) 55%, rgba(6,6,6,.65)),
+        radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1.35px),
+        url("../proto-hero/village-out-blur.webp");
+      background-size: cover, 6px 6px, cover;
+      background-position: center 85%, center, center 85%;
     }
-    .mPanel .mp-big { font-family: "AntonLocal", Impact, sans-serif; font-size: 30px; letter-spacing: .18em; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.7); }
-    .mPanel .mp-small { font-size: 10px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; }
+    .mPanel .mp-big { font-family: "AntonLocal", Impact, sans-serif; font-size: 30px; letter-spacing: .18em; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.7); background: rgba(6,6,6,.72); border: 2px solid #f4f4f4; padding: 8px 14px; box-shadow: 3px 3px 0 rgba(0,0,0,.55); }
+    .mPanel .mp-small { font-size: 10px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; background: rgba(6,6,6,.72); padding: 4px 8px; }
     .mPanel.bottom .mp-big { font-size: 20px; letter-spacing: .22em; }
+    /* Safety net: even the gaps between the panels and the video band
+       show the blurred village, never flat black. */
+    .stage { background: #060606 url("../proto-hero/village-out-blur.webp") center / cover no-repeat; }
   }
 
   /* Welcome */
