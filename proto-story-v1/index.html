@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>proto-story v1 — Hero · About · Experience (satu halaman cerita)</title>
+<!-- proto-story v1: Hero (proto-hero-v2.8.5) + About (proto-about-v1.8) +
+     Experience korsel Storm 4 (spek-experience-korsel-storm4.md) dalam satu
+     halaman scroll. Dibangun dari blueprint proto-story-hero-about-experience.
+     Halaman lama tidak disentuh; aset menunjuk ke folder aslinya. -->
+<style>
+
+  @font-face { font-family: "AntonLocal"; src: url("../proto-hero/Anton-Regular.ttf") format("truetype"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { background: #060606; overflow-x: hidden; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #f4f4f4; }
+  img, video { max-width: 100%; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  /* Chapter progress dots, fixed at the right edge (desktop/tablet only). */
+  .chapNav { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 40;
+    display: flex; flex-direction: column; gap: 14px; }
+  .chapNav a { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+    border: 2px solid #f4f4f4; background: rgba(6,6,6,.75); color: #f4f4f4; text-decoration: none;
+    font-size: 11px; font-weight: 800; letter-spacing: .08em; transform: rotate(45deg); }
+  .chapNav a span { transform: rotate(-45deg); }
+  .chapNav a.is-active { background: #f4f4f4; color: #0a0a0a; }
+  @media (max-width: 640px) { .chapNav { display: none; } }
+
+  /* "Next chapter" button at the end of a section. */
+  .nextChap { display: inline-block; margin-top: 40px; background: rgba(10,10,10,.8); color: #f4f4f4;
+    border: 2px solid #f4f4f4; font-size: 12px; font-weight: 700; letter-spacing: .28em;
+    text-transform: uppercase; padding: 12px 18px; cursor: pointer; }
+  .nextChap:hover { background: #f4f4f4; color: #0c0c0c; }
+
+  @font-face { font-family: "AntonLocal"; src: url("../proto-hero/Anton-Regular.ttf") format("truetype"); }.hero-chapter * { margin: 0; padding: 0; box-sizing: border-box; }.hero-chapter .stage { position: fixed; inset: 0; overflow: hidden; }/* Tablet tone fill (v2.8.2): the full-bleed 16:9 media below is shown with
+     `contain` on tablet widths, so the frame is never cropped — the empty
+     letterbox area is filled with manga screentone instead of flat black. */
+.hero-chapter .fillTone {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1.35px),
+      linear-gradient(to bottom, rgba(255,255,255,.045), rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,.045));
+    background-size: 6px 6px, 100% 100%;
+  }/* Scene layers: only transform + opacity animate (smoothness rule).
+     Blur lives on its own layer and fades by opacity — the filter itself never animates. */
+.hero-chapter .bg { position: absolute; inset: -4%; background-position: center; background-size: cover; background-repeat: no-repeat; will-change: transform, opacity; }.hero-chapter .bgOut {
+    background-image: url("../proto-hero/hero-end.webp");
+    opacity: 0;
+    transition: opacity .5s ease 1.55s;
+  }.hero-chapter .stage.pushin .bgOut, .hero-chapter .stage.hero .bgOut { opacity: 1; }.hero-chapter .wideSharp {
+    background-image: url("../proto-hero/village-out.webp");
+    transform: scale(1.05);
+    transform-origin: 47% 60%;
+    transition: transform 2.2s cubic-bezier(.3, .6, .2, 1), opacity .45s ease 1.8s;
+  }.hero-chapter .stage.pushin .wideSharp, .hero-chapter .stage.hero .wideSharp { transform: scale(3.1); }.hero-chapter .stage.hero .wideSharp { opacity: 0; }.hero-chapter .wideBlur {
+    background-image: url("../proto-hero/village-out-blur.webp");
+    transform: scale(1.05);
+    transition: opacity .8s ease .05s;
+  }.hero-chapter .stage.pushin .wideBlur, .hero-chapter .stage.hero .wideBlur { opacity: 0; }/* Stacked manga panels for phones (v2.8.5): two strips that only exist
+     on <=640px, filling the top/bottom of the portrait frame so the
+     video/hero band in the middle is never flanked by flat black. */
+.hero-chapter .mPanel { display: none; }/* Video flight layer (v1.6): same geometry as the .bg layers (inset -4%).
+     v2.8.5: z-index 1 — the video must paint ABOVE the .bg still layers.
+     In the DOM the video sits BEFORE .wideBlur/.bgOut, so in v2.8.4 the
+     blurred still (made visible during flight on phones) covered the
+     playing video completely and only the blur was seen after Enter. */
+.hero-chapter .flight {
+    position: absolute; inset: -4%; width: 108%; height: 108%; z-index: 1;
+    object-fit: cover; opacity: 0; transition: opacity .45s ease;
+  }.hero-chapter .stage.flying .flight { opacity: 1; }.hero-chapter .stage.hero .flight { opacity: 0; transition: opacity .3s ease; }.hero-chapter .stage.flying .wideBlur { opacity: 0; }.hero-chapter .stage.flying .wideSharp { opacity: 0; transition: opacity .3s ease .2s; }.hero-chapter .stage.hero .bgOut { transition: opacity .3s ease; }.hero-chapter .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 64% 46% at 50% 50%, rgba(5,5,5,.58), rgba(5,5,5,.24) 55%, transparent 76%); opacity: 0; transition: opacity .8s ease .35s; }.hero-chapter .stage.hero .shade { opacity: 1; }.hero-chapter .heroTone {
+    position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity .8s ease .3s;
+    background-image: radial-gradient(circle, rgba(0,0,0,.95) 1.7px, transparent 1.85px);
+    background-size: 5px 5px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.75) 100%);
+    mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.75) 100%);
+  }.hero-chapter .stage.hero .heroTone { opacity: 1; }/* v2.8 manga panel hero: frame, narration box, speed lines, tategaki, halftone, sumi, tone seam */
+.hero-chapter .heroFrame { position: absolute; inset: 14px; z-index: 5; border: 3px solid #f4f4f4; pointer-events: none; opacity: 0; transition: opacity .7s ease .25s; }.hero-chapter .heroFrame::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(244,244,244,.65); }.hero-chapter .stage.hero .heroFrame { opacity: 1; }.hero-chapter .heroHalftone {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .8s ease .4s;
+    background-image: radial-gradient(circle, rgba(255,255,255,.14) 1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+  }.hero-chapter .stage.hero .heroHalftone { opacity: 1; }.hero-chapter .toneSeam {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .8s ease .5s;
+    background-image: radial-gradient(circle, rgba(255,255,255,.16) 1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  }.hero-chapter .stage.hero .toneSeam { opacity: 1; }.hero-chapter .speedlines {
+    position: absolute; left: 50%; top: 50%; width: 150vmin; height: 150vmin; z-index: 0; pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.12);
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.45) 0deg 2deg, transparent 2deg 8deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 72%);
+    mask-image: radial-gradient(circle, #000 0%, transparent 72%);
+    opacity: 0; transition: opacity .6s ease .35s, transform .9s ease .35s;
+  }.hero-chapter .stage.hero .speedlines { opacity: 1; transform: translate(-50%, -50%) scale(1); }.hero-chapter .narration {
+    position: relative; z-index: 1; width: min(780px, calc(100vw - 44px));
+    border: 3px solid #f4f4f4; background: rgba(6,6,6,.84);
+    padding: 30px 36px 32px;
+    box-shadow: 0 0 0 1px rgba(6,6,6,.9), 0 10px 40px rgba(0,0,0,.55);
+  }.hero-chapter .hero .fade.d0 { transition-delay: .05s; }.hero-chapter .sfx {
+    position: absolute; top: -15px; right: 16px; z-index: 2;
+    font-size: clamp(15px, 2vw, 21px); font-weight: 800; letter-spacing: .1em; color: #0a0a0a;
+    background: #f4f4f4; border: 2px solid #0a0a0a; padding: 3px 10px 4px;
+    box-shadow: 2px 2px 0 rgba(0,0,0,.55);
+    transform: rotate(-6deg); opacity: 0; transition: opacity .5s ease .65s;
+  }.hero-chapter .stage.hero .sfx { opacity: 1; }.hero-chapter .hvtext {
+    position: absolute; z-index: 6; color: #fff; writing-mode: vertical-rl; letter-spacing: .42em;
+    font-size: clamp(12px, 1.7vw, 17px); font-weight: 700; text-shadow: 0 1px 0 rgba(0,0,0,.85);
+    background: rgba(6,6,6,.82); border: 2px solid #f4f4f4; padding: 12px 7px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
+    opacity: 0; transition: opacity .6s ease .5s; pointer-events: none;
+  }.hero-chapter .hvtext.right { right: 36px; top: 50%; transform: translateY(-50%); }.hero-chapter .hvtext.left { left: 36px; top: 50%; transform: translateY(-50%); font-size: clamp(10px, 1.4vw, 14px); }.hero-chapter .stage.hero .hvtext { opacity: .95; }.hero-chapter .sumi { position: absolute; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .8s ease .8s; }.hero-chapter .sumi.a { left: 26px; bottom: 26px; width: clamp(110px, 15vw, 190px); }.hero-chapter .sumi.b { right: 26px; top: 26px; width: clamp(90px, 12vw, 160px); transform: rotate(180deg); }.hero-chapter .stage.hero .sumi { opacity: .92; }/* v2.8.1 scroll cue: never existed in proto-hero before (git log -S scroll: 0 hits) —
+     added new, manga-styled, bottom-centre of the hero, above the tone seam. */
+.hero-chapter .scrollCue {
+    position: absolute; left: 50%; bottom: 34px; z-index: 7; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    background: rgba(6,6,6,.82); border: 2px solid #f4f4f4; padding: 9px 14px 11px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
+    opacity: 0; transition: opacity .6s ease 1s; pointer-events: none;
+  }.hero-chapter .stage.hero .scrollCue { opacity: 1; animation: cueBob 1.6s ease-in-out infinite; }
+  @keyframes cueBob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(7px); } }.hero-chapter .scrollCue span {
+    font-size: 11px; font-weight: 700; letter-spacing: .42em; color: #fff;
+  }.hero-chapter .scrollCue .arrow {
+    width: 13px; height: 13px; border-right: 2.5px solid #fff; border-bottom: 2.5px solid #fff;
+    transform: rotate(45deg);
+  }
+  @media (max-width: 640px) {.hero-chapter .heroFrame { inset: 10px; }.hero-chapter .hvtext.left { display: none; }.hero-chapter .hvtext.right { top: 22px; left: 22px; right: auto; transform: none; font-size: 12px; }.hero-chapter .sumi.a { width: 92px; left: 20px; bottom: 20px; }.hero-chapter .sumi.b { width: 78px; right: 20px; top: 20px; }.hero-chapter .narration { padding: 22px 20px 24px; }.hero-chapter .scrollCue { bottom: 64px; padding: 8px 12px 10px; }.hero-chapter .scrollCue span { font-size: 10px; }.hero-chapter .scrollCue .arrow { width: 11px; height: 11px; }
+  }
+
+  /* v2.8.2 tablet (641–1280px): the 16:9 video/stills are 16:9, but tablet
+     viewports are narrower (4:3, portrait) — `cover` cropped up to ~64% of
+     the frame width. On tablet the media is shown with `contain` instead,
+     so the whole village frame is visible; the -4% overscan and the 1.05
+     resting scale are removed here (they would re-crop the frame), while
+     the push-in zoom to 3.1 is kept. Desktop (>1280px, ~16:9, no crop)
+     is untouched. */
+  @media (min-width: 641px) and (max-width: 1280px) {.hero-chapter .fillTone { opacity: 1; }.hero-chapter .bg { inset: 0; background-size: contain; }.hero-chapter .wideSharp, .hero-chapter .wideBlur { transform: scale(1); }.hero-chapter .flight { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  }
+
+  /* v2.8.5 phone (<=640px), revised: v2.8.4 fixed the crop with `contain`,
+     but the video then sat as a small centred band (390x219 on a 390x844
+     phone) with empty screentone above and below it. Fix: only the VIDEO
+     stays `contain` (full frame visible), while the STILLS go back to
+     `cover` as a backdrop that fills the screen. During the flight the
+     blurred village still (.wideBlur, cover) stays visible behind the
+     contain video, so the top/bottom show blurred village, not empty.
+     LANDING FIX: the final frame (.bgOut) must match the video's framing
+     at the moment of landing, or the picture jumps from a small band to
+     a full-screen crop. So on phones .bgOut is `contain` too — same band,
+     same centre as the video — with the blurred .wideBlur still filling
+     the top/bottom behind it. The crossfade is lengthened to .6s, and
+     .wideSharp no longer lingers for 1.8s over the landed frame. */
+  @media (max-width: 640px) {.hero-chapter .fillTone { opacity: 1; }.hero-chapter .bg { inset: 0; background-size: cover; }.hero-chapter .bgOut { background-size: contain; }.hero-chapter .wideSharp, .hero-chapter .wideBlur { transform: scale(1); }.hero-chapter .flight { inset: 0; width: 100%; height: 100%; object-fit: contain; }.hero-chapter .stage.flying .wideBlur { opacity: 1; }.hero-chapter .stage.hero .flight { transition: opacity .6s ease; }.hero-chapter .stage.hero .bgOut { transition: opacity .6s ease; }.hero-chapter .stage.hero .wideSharp { transition: opacity .5s ease; }.hero-chapter .stage.hero .wideBlur { transition: opacity .5s ease; }.hero-chapter .stage.state-welcome .bgOut { transition: opacity .3s ease; }.hero-chapter .stage.state-welcome .wideSharp { transition: opacity .3s ease, transform .3s ease; }/* Stacked manga panels: top strip = chapter header over the blurred
+       village (sky/cliff), bottom strip = halftone + ink + story tag.
+       Each is 30vh, so the middle band (video / landed frame / narration)
+       sits between two real panels instead of black. They sit above the
+       .bg stills (z-index 1) and below the video, hero and welcome. */
+.hero-chapter .mPanel {
+      display: flex; position: absolute; left: 0; right: 0; z-index: 6;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; pointer-events: none; overflow: hidden;
+      color: #f4f4f4; text-align: center;
+    }.hero-chapter .mPanel.top {
+      top: 0; height: 34vh; border-bottom: 3px solid #f4f4f4;
+      background-image:
+        linear-gradient(rgba(6,6,6,.35), rgba(6,6,6,.15) 45%, rgba(6,6,6,.55)),
+        url("../proto-hero/village-out-blur.webp");
+      background-size: cover, cover; background-position: center 18%, center 18%;
+    }.hero-chapter .mPanel.bottom {
+      bottom: 0; height: 34vh; border-top: 3px solid #f4f4f4;
+      background-image:
+        linear-gradient(rgba(6,6,6,.55), rgba(6,6,6,.35) 55%, rgba(6,6,6,.65)),
+        radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1.35px),
+        url("../proto-hero/village-out-blur.webp");
+      background-size: cover, 6px 6px, cover;
+      background-position: center 85%, center, center 85%;
+    }.hero-chapter .mPanel .mp-big { font-family: "AntonLocal", Impact, sans-serif; font-size: 30px; letter-spacing: .18em; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.7); background: rgba(6,6,6,.72); border: 2px solid #f4f4f4; padding: 8px 14px; box-shadow: 3px 3px 0 rgba(0,0,0,.55); }.hero-chapter .mPanel .mp-small { font-size: 10px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; background: rgba(6,6,6,.72); padding: 4px 8px; }.hero-chapter .mPanel.bottom .mp-big { font-size: 20px; letter-spacing: .22em; }/* Safety net: even the gaps between the panels and the video band
+       show the blurred village, never flat black. */
+.hero-chapter .stage { background: #060606 url("../proto-hero/village-out-blur.webp") center / cover no-repeat; }/* On phones the hero speedlines/halftone used to radiate across the
+       whole screen and wash the top/bottom panels out to black dots.
+       User feedback: speedlines make the phone visual ugly, and the
+       bottom-centre chip is covered by the tones. So on phones the
+       speedlines are gone entirely, and the tone layers are off in
+       hero — the panels must stay clean. */
+.hero-chapter .speedlines { display: none; }.hero-chapter .stage.hero .heroHalftone { opacity: 0; }.hero-chapter .stage.hero .heroTone { opacity: 0; }.hero-chapter .stage.hero .toneSeam { opacity: 0; }
+  }/* Welcome */
+.hero-chapter .welcome { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; cursor: pointer; transition: opacity .3s ease; z-index: 5; padding: 0 18px; text-align: center; }.hero-chapter .stage:not(.state-welcome) .welcome { opacity: 0; pointer-events: none; }.hero-chapter .welcome h1 { font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(38px, 7.5vw, 84px); letter-spacing: .05em; text-transform: uppercase; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.65); line-height: 1.12; }/* Manga dressing for the welcome screen (fades out with the welcome state). */
+.hero-chapter .tone, .hero-chapter .wframe, .hero-chapter .chapTag, .hero-chapter .vtext, .hero-chapter .splat {
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }.hero-chapter .stage.state-welcome .tone, .hero-chapter .stage.state-welcome .wframe, .hero-chapter .stage.state-welcome .chapTag, .hero-chapter .stage.state-welcome .vtext, .hero-chapter .stage.state-welcome .splat { opacity: 1; }.hero-chapter .tone {
+    position: absolute; inset: 0; z-index: 3;
+    background-image: radial-gradient(circle, rgba(10,10,10,.22) 1.1px, transparent 1.35px);
+    background-size: 9px 9px;
+  }.hero-chapter .wframe { position: absolute; inset: 14px; z-index: 4; border: 3px solid #101010; }.hero-chapter .wframe::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(16,16,16,.75); }.hero-chapter .chapTag {
+    position: absolute; top: 34px; left: 34px; z-index: 6;
+    border: 2px solid #fff; color: #fff; background: transparent;
+    padding: 8px 14px 9px; text-align: center;
+    text-shadow: 0 1px 0 rgba(0,0,0,.55); box-shadow: 0 1px 0 rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.25);
+  }.hero-chapter .chapTag .big { display: block; font-size: clamp(20px, 3vw, 30px); font-weight: 700; letter-spacing: .28em; line-height: 1.15; }.hero-chapter .chapTag .small { display: block; font-size: clamp(9px, 1.2vw, 12px); letter-spacing: .34em; margin-top: 3px; }.hero-chapter .vtext {
+    position: absolute; z-index: 6; color: #fff;
+    writing-mode: vertical-rl; letter-spacing: .42em;
+    font-size: clamp(12px, 1.7vw, 17px); font-weight: 600;
+    text-shadow: 0 1px 0 rgba(0,0,0,.6);
+  }.hero-chapter .vtext.right { right: 36px; top: 50%; transform: translateY(-50%); }.hero-chapter .vtext.left { left: 36px; bottom: 40px; font-size: clamp(10px, 1.4vw, 14px); opacity: 0; }.hero-chapter .stage.state-welcome .vtext.left { opacity: .92; }.hero-chapter .splat { position: absolute; z-index: 4; background: #0b0b0b; }.hero-chapter .splat.a { left: 26px; bottom: 24px; width: 54px; height: 44px; border-radius: 58% 42% 55% 45% / 52% 58% 42% 48%; transform: rotate(-14deg); }.hero-chapter .splat.b { right: 30px; top: 26px; width: 38px; height: 32px; border-radius: 45% 55% 48% 52% / 58% 44% 56% 42%; transform: rotate(18deg); }.hero-chapter .splat.c { left: 92px; bottom: 58px; width: 10px; height: 9px; border-radius: 50% 46% 55% 45%; }.hero-chapter .splat.d { right: 84px; top: 66px; width: 8px; height: 8px; border-radius: 46% 54% 48% 52%; }.hero-chapter .stage.state-welcome .welcome h1 {
+    transform: rotate(-2deg);
+    -webkit-text-stroke: 1.2px #0c0c0c;
+  }.hero-chapter .stage.state-welcome .press {
+    background: #0c0c0c; color: #fff; padding: 9px 20px 10px;
+    border: 2px solid #fff; transform: rotate(-1deg);
+    box-shadow: 0 3px 0 rgba(0,0,0,.45);
+  }.hero-chapter .press { font-size: clamp(12px, 1.6vw, 15px); letter-spacing: .38em; text-transform: uppercase; color: #e8e8e8; animation: blink 1.15s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }/* Ink splash (all code: one SVG blot + droplet elements, transform/opacity only) */
+.hero-chapter .ink { position: absolute; inset: 0; z-index: 8; pointer-events: none; visibility: hidden; }.hero-chapter .stage.ink-on .ink { visibility: visible; }.hero-chapter .ink svg { width: 100%; height: 100%; display: block; }.hero-chapter .ink .drop {
+    position: absolute; left: 50%; top: 50%; border-radius: 50%;
+    background: #060606; opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(1);
+  }.hero-chapter .stage.ink-on .ink .drop {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--d)) scale(.25);
+    transition: transform .62s cubic-bezier(.16, .84, .3, 1), opacity .5s ease .3s;
+  }.hero-chapter .stage.ink-open .ink .drop { opacity: 0; }/* Hero content: centered in the frame */
+.hero-chapter .hero { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 22px; pointer-events: none; }.hero-chapter .hero .fade { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }.hero-chapter .stage.hero .hero .fade { opacity: 1; transform: none; }.hero-chapter .hero .fade.d1 { transition-delay: .15s; }.hero-chapter .hero .fade.d2 { transition-delay: .45s; }.hero-chapter .hero h2 { font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(34px, 6.4vw, 72px); letter-spacing: .045em; text-transform: uppercase; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.6); line-height: 1.1; }.hero-chapter .hero .role { margin-top: 8px; font-size: clamp(13px, 2vw, 19px); font-weight: 700; letter-spacing: .32em; text-transform: uppercase; }.hero-chapter .hero .tag { margin-top: 16px; max-width: 700px; font-family: "Courier New", monospace; font-weight: 700; font-size: clamp(13.5px, 1.8vw, 16.5px); line-height: 1.6; color: #f2f2f2; min-height: 3.2em; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 10px rgba(0,0,0,.95); white-space: pre-line; }.hero-chapter .caret { display: inline-block; width: .55em; height: 1em; margin-left: 2px; background: #f4f4f4; vertical-align: -0.12em; animation: blink .55s steps(1) infinite; }.hero-chapter .replay { position: fixed; right: 16px; bottom: 14px; z-index: 20; background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4; font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s ease; }.hero-chapter .stage.hero ~ .replay { opacity: 1; pointer-events: auto; }.hero-chapter .replay:hover { background: #f4f4f4; color: #0c0c0c; }
+
+  /* --- proto-story v1: Hero becomes a normal scrolling 100svh section --- */
+  .hero-chapter { position: relative; }
+  .hero-chapter .stage { position: relative; inset: auto; height: 100vh; height: 100svh; overflow: hidden; }
+  .hero-chapter .replay { position: absolute; }
+  .hero-chapter .stage.hero .scrollCue { pointer-events: auto; cursor: pointer; font-family: inherit; }
+
+  @font-face { font-family: "AntonLocal"; src: url("../proto-about/Anton-Regular.ttf") format("truetype"); }.about-chapter * { margin: 0; padding: 0; box-sizing: border-box; }.about-chapter .stage { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; }/* Tablet tone fill (v1.6, same pattern as hero v2.8.2): the full-bleed
+     16:9 media below is shown with `contain` on tablet widths, so the
+     frame is never cropped — the empty letterbox area is filled with manga
+     screentone instead of flat black. position: fixed like the other
+     layers here (the .stage scrolls, so absolute would not cover the
+     viewport). z-index 0, below the videos (bgEnd/ambVid z-index 0 but
+     later in the DOM; transVid z-index 1), so it only shows through the
+     letterbox area where the video is transparent. */
+.about-chapter .fillTone {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1.35px),
+      linear-gradient(to bottom, rgba(255,255,255,.045), rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,.045));
+    background-size: 6px 6px, 100% 100%;
+  }/* Transition video layer: full-bleed, object-fit cover. */
+.about-chapter .transVid {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; z-index: 1;
+    opacity: 1; transition: opacity .5s ease;
+  }.about-chapter .stage.landed .transVid { opacity: 0; pointer-events: none; }/* Last-frame still: fades in as the video ends, so the handoff is seamless. */
+.about-chapter .bgEnd {
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("../proto-about/assets/about-end.webp");
+    background-position: center; background-size: cover; background-repeat: no-repeat;
+    opacity: 0; transition: opacity .5s ease;
+  }.about-chapter .stage.landed .bgEnd { opacity: 1; }/* Ambient living loop: fades in over the still once the transition lands.
+     The still stays underneath as poster/fallback (and for reduced motion). */
+.about-chapter .ambVid {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; z-index: 0;
+    opacity: 0; transition: opacity .5s ease;
+  }.about-chapter .stage.landed.ambOn .ambVid { opacity: 1; }/* Dark shade so the panels stay readable over the bright valley. */
+.about-chapter .shade {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse 70% 55% at 50% 52%, rgba(5,5,5,.42), rgba(5,5,5,.18) 60%, transparent 85%);
+    opacity: 0; transition: opacity .8s ease .2s;
+  }.about-chapter .stage.landed .shade { opacity: 1; }.about-chapter .halftone {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .8s ease .3s;
+    background-image: radial-gradient(circle, rgba(255,255,255,.13) 1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+  }.about-chapter .stage.landed .halftone { opacity: 1; }/* Manga panel frame around the whole section. */
+.about-chapter .frame { position: fixed; inset: 14px; z-index: 5; border: 3px solid #f4f4f4; pointer-events: none; opacity: 0; transition: opacity .7s ease .25s; }.about-chapter .frame::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(244,244,244,.65); }.about-chapter .stage.landed .frame { opacity: 1; }/* Tategaki on the edges (same dark-strip language as hero v2.8.1). */
+.about-chapter .hvtext {
+    position: absolute; z-index: 6; color: #fff; writing-mode: vertical-rl; letter-spacing: .42em;
+    font-size: clamp(12px, 1.7vw, 17px); font-weight: 700; text-shadow: 0 1px 0 rgba(0,0,0,.85);
+    background: rgba(6,6,6,.82); border: 2px solid #f4f4f4; padding: 12px 7px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
+    opacity: 0; transition: opacity .6s ease .5s; pointer-events: none;
+  }.about-chapter .hvtext.right { right: 36px; top: 50%; transform: translateY(-50%); }.about-chapter .hvtext.left { left: 36px; top: 50%; transform: translateY(-50%); font-size: clamp(10px, 1.4vw, 14px); }.about-chapter .stage.landed .hvtext { opacity: .95; }/* Content: hidden during the transition, fades in when landed. */
+.about-chapter .content {
+    position: relative; z-index: 4; min-height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 72px 90px 96px; text-align: center;
+  }.about-chapter .content .fade { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }.about-chapter .stage.landed .content .fade { opacity: 1; transform: none; }.about-chapter .stage.landed .fade.d1 { transition-delay: .15s; }.about-chapter .stage.landed .fade.d2 { transition-delay: .35s; }.about-chapter .stage.landed .fade.d3 { transition-delay: .55s; }.about-chapter .stage.landed .fade.d4 { transition-delay: .75s; }.about-chapter .chapTag {
+    display: inline-flex; align-items: baseline; gap: 12px;
+    border: 2px solid #f4f4f4; background: rgba(6,6,6,.82); padding: 8px 16px 9px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
+  }.about-chapter .chapTag .jp { font-size: clamp(18px, 2.6vw, 26px); font-weight: 700; letter-spacing: .28em; }.about-chapter .chapTag .en { font-size: clamp(11px, 1.4vw, 14px); font-weight: 700; letter-spacing: .34em; text-transform: uppercase; }.about-chapter h1 {
+    margin-top: 18px; font-family: "AntonLocal", Impact, sans-serif;
+    font-size: clamp(34px, 6vw, 64px); letter-spacing: .045em; text-transform: uppercase; color: #fff;
+    text-shadow: 0 4px 0 rgba(0,0,0,.6); line-height: 1.1;
+  }.about-chapter .intro { margin-top: 10px; font-size: clamp(13px, 1.8vw, 16px); color: #f2f2f2; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 10px rgba(0,0,0,.95); }/* The three origin panels. */
+.about-chapter .panels {
+    margin-top: 34px; width: min(1180px, 100%);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    text-align: left;
+  }.about-chapter .panel {
+    position: relative; border: 3px solid #f4f4f4; background: rgba(6,6,6,.86);
+    padding: 24px 22px 22px;
+    box-shadow: 0 0 0 1px rgba(6,6,6,.9), 0 10px 40px rgba(0,0,0,.55);
+    display: flex; flex-direction: column;
+  }.about-chapter .panel::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(244,244,244,.35); pointer-events: none; }.about-chapter .panel .num {
+    position: absolute; top: -14px; left: 16px; z-index: 2;
+    background: #f4f4f4; color: #0a0a0a; border: 2px solid #0a0a0a;
+    font-size: 12px; font-weight: 800; letter-spacing: .18em; padding: 3px 9px;
+    box-shadow: 2px 2px 0 rgba(0,0,0,.55);
+  }.about-chapter .panel .year {
+    font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(38px, 4.4vw, 54px);
+    letter-spacing: .04em; color: #fff; line-height: 1;
+  }.about-chapter .panel h3 { margin-top: 8px; font-size: clamp(15px, 1.7vw, 18px); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }.about-chapter .panel .company { margin-top: 3px; font-size: clamp(12px, 1.4vw, 14px); font-weight: 700; letter-spacing: .08em; color: #e8e8e8; }.about-chapter .panel ul { margin-top: 0; padding-left: 18px; list-style: square; }.about-chapter .panel li { margin-top: 7px; font-size: clamp(13px, 1.5vw, 15px); line-height: 1.55; color: #f2f2f2; }.about-chapter .panel li:first-child { margin-top: 12px; }.about-chapter .panel li::marker { color: #f4f4f4; }/* Select to reveal — the job description stays hidden until the panel
+     is clicked. The description lives in a .desc wrapper whose rows
+     animate 0fr → 1fr over 0.45s, in sync with the grid columns, so the
+     panel height grows and shrinks smoothly instead of snapping:
+     `hidden` only removes the list from layout/a11y AFTER the collapse
+     finishes. `overflow: hidden` + `min-height: 0` on the list let the
+     row clip it down to zero height while closed. */
+.about-chapter .panel .desc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s ease; }.about-chapter .panel .desc > ul { overflow: hidden; min-height: 0; }.about-chapter .panel.is-focused .desc { grid-template-rows: 1fr; }/* On close the rows collapse FAST (0.25s) while the panel's own height
+     is locked to one explicit 0.45s ease curve (see clearFocus) — the
+     height then follows that curve no matter how the text reflows inside,
+     so the panel can never stretch or snap mid-close. */
+.about-chapter .panel.closing .desc { transition: grid-template-rows .25s ease; }.about-chapter .panel ul[hidden] { display: none; }.about-chapter .panel.is-focused ul:not([hidden]) { animation: descIn .45s ease both; }.about-chapter .panel.is-focused ul:not([hidden]) li { animation: liIn .4s ease both; }.about-chapter .panel.is-focused ul:not([hidden]) li:nth-child(2) { animation-delay: .07s; }.about-chapter .panel.is-focused ul:not([hidden]) li:nth-child(3) { animation-delay: .14s; }
+  @keyframes descIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes liIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }/* "▶ SELECT" prompt inside each panel — the tap invitation, shown
+     while the panel is still collapsed (replaces the old hint line under
+     the panels). It lives in a .selectWrap whose rows animate 1fr → 0fr
+     over 0.45s, mirroring .desc's 0fr → 1fr: on open the prompt collapses
+     while the description expands, so the panel height moves on ONE
+     smooth curve with no dip; on close the wrap expands back inside the
+     explicit height lock. Spacing is padding (inside the clipped box),
+     not margin, so nothing is left over once collapsed.
+     The panel is a flex column and the wrap has margin-top: auto, so the
+     prompt is pinned to the panel's bottom edge — all three prompts sit
+     on the same baseline even though the titles are 1 line (2021) vs
+     2 lines (2024, 2025). Small game-menu style: 10px text, ▶ cursor,
+     hard blink like PRESS ENTER, no bordered chip (the chip looked like
+     a button and was too big). */
+.about-chapter .panel .selectWrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s ease; margin-top: auto; }.about-chapter .panel .selectWrap > .selectPrompt { overflow: hidden; min-height: 0; }.about-chapter .panel.is-focused .selectWrap { grid-template-rows: 0fr; }.about-chapter .selectPrompt {
+    font-size: 10px; font-weight: 800; letter-spacing: .3em;
+    text-transform: uppercase; color: #f4f4f4; line-height: 1.4; white-space: nowrap;
+    text-align: center;
+    animation: selectBlink 1.15s steps(1) infinite;
+  }/* The 14px gap below the company line lives on the inner span — i.e.
+     INSIDE the prompt's clipped content box. (Padding on the <p> itself
+     would not collapse: it is part of the item's own box, so the row
+     stopped at exactly 14px instead of 0.) */
+.about-chapter .selectPrompt span { display: inline-block; margin-top: 14px; }
+  @keyframes selectBlink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+  @media (prefers-reduced-motion: reduce) {.about-chapter .selectPrompt { animation: none; } }/* Direction C — click/tap a panel to focus it (manga-reader focus mode).
+     Focused panel grows (wider grid column + slight scale); the other two dim.
+     Trigger is click/tap, not hover, so it works on phones. */
+.about-chapter .panels { transition: grid-template-columns .45s ease; }.about-chapter .stage.landed .panels .panel {
+    transition: opacity .45s ease, transform .45s ease, filter .45s ease, box-shadow .45s ease;
+    cursor: pointer;
+  }/* While closing, the panel's height is driven by an explicit inline
+     height (H0 -> H1, see clearFocus), so it needs a height transition
+     in the same 0.45s ease as the columns/scale. (The earlier
+     .panels.closing-cols delay trick is gone: it never ran — the columns
+     snapped to their final widths in one frame instead of waiting.) */
+.about-chapter .stage.landed .panels .panel.closing {
+    transition: opacity .45s ease, transform .45s ease, filter .45s ease, box-shadow .45s ease, height .45s ease;
+  }
+  @media (min-width: 901px) {.about-chapter .panels.has-focus.f0 { grid-template-columns: 1.4fr .8fr .8fr; }.about-chapter .panels.has-focus.f1 { grid-template-columns: .8fr 1.4fr .8fr; }.about-chapter .panels.has-focus.f2 { grid-template-columns: .8fr .8fr 1.4fr; }
+  }.about-chapter .stage.landed .content .panels.has-focus .panel:not(.is-focused) {
+    opacity: .38; filter: saturate(.4) brightness(.6); transform: scale(.97);
+  }.about-chapter .stage.landed .content .panel.is-focused {
+    transform: scale(1.05); z-index: 3;
+    box-shadow: 0 0 0 2px #f4f4f4, 0 18px 60px rgba(0,0,0,.7);
+  }
+  @media (max-width: 900px) {.about-chapter .stage.landed .content .panel.is-focused { transform: scale(1.02); }
+  }
+  /* Desktop hover is a hint only — never the trigger. */
+  @media (hover: hover) and (min-width: 901px) {.about-chapter .stage.landed .content .panels:not(.has-focus) .panel:hover { transform: translateY(-4px); }
+  }.about-chapter .panel .closeBtn {
+    display: none; position: absolute; top: 10px; right: 10px; z-index: 5;
+    width: 28px; height: 28px; padding: 0; cursor: pointer;
+    background: #0a0a0a; color: #fff; border: 2px solid #f4f4f4;
+    font-size: 14px; line-height: 1; font-weight: 800;
+  }.about-chapter .panel.is-focused .closeBtn { display: block; }.about-chapter .panel:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {.about-chapter .panels, .about-chapter .stage.landed .panels .panel, .about-chapter .panel .desc, .about-chapter .panel .selectWrap { transition-duration: .01ms !important; }.about-chapter .panel.is-focused ul:not([hidden]), .about-chapter .panel.is-focused ul:not([hidden]) li { animation: none !important; }.about-chapter .selectPrompt { animation: none !important; }
+  }/* "Playing transition" chip — visible only while the video runs. */
+.about-chapter .playing {
+    position: fixed; left: 50%; bottom: 34px; z-index: 7; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 9px;
+    background: rgba(6,6,6,.82); border: 2px solid #f4f4f4; padding: 9px 14px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
+    font-size: 11px; font-weight: 700; letter-spacing: .34em; color: #fff;
+    opacity: 1; transition: opacity .4s ease; pointer-events: none;
+  }.about-chapter .playing .tri { width: 0; height: 0; border-left: 9px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }.about-chapter .stage.landed .playing { opacity: 0; }.about-chapter .replay {
+    position: fixed; right: 16px; bottom: 14px; z-index: 20;
+    background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4;
+    font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .4s ease;
+  }.about-chapter .stage.landed ~ .replay { opacity: 1; pointer-events: auto; }.about-chapter .replay:hover { background: #f4f4f4; color: #0c0c0c; }.about-chapter .back {
+    position: fixed; left: 16px; bottom: 14px; z-index: 20;
+    background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4;
+    font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer; text-decoration: none;
+    opacity: 0; pointer-events: none; transition: opacity .4s ease;
+  }.about-chapter .stage.landed ~ .back { opacity: 1; pointer-events: auto; }.about-chapter .back:hover { background: #f4f4f4; color: #0c0c0c; }/* In-flow nav row — mobile only; the fixed corner buttons are hidden there. */
+.about-chapter .navRow { display: none; }.about-chapter .navRow .back2, .about-chapter .navRow .replay2 {
+    background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4;
+    font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer; text-decoration: none;
+  }.about-chapter .navRow .back2:hover, .about-chapter .navRow .replay2:hover { background: #f4f4f4; color: #0c0c0c; }
+
+  @media (max-width: 900px) {.about-chapter .panels { grid-template-columns: 1fr; gap: 26px; }
+  }
+  @media (max-width: 640px) {.about-chapter .frame { inset: 10px; }.about-chapter .hvtext.left { display: none; }.about-chapter .hvtext.right { top: 12px; left: 14px; right: auto; transform: none; font-size: 11px; padding: 8px 6px; }.about-chapter .content { padding: 100px 24px 110px; }.about-chapter .panels { margin-top: 28px; }.about-chapter .playing { bottom: 64px; }.about-chapter .replay, .about-chapter .back { display: none; }.about-chapter .navRow { display: flex; justify-content: space-between; gap: 10px; margin-top: 28px; }
+  }
+
+  /* v1.6 tablet (641–1280px): the 16:9 videos/still are 16:9, but tablet
+     viewports are narrower (4:3, portrait) — `cover` cropped up to ~61% of
+     the frame width (only the middle waterfall strip stayed visible in
+     portrait). On tablet the media is shown with `contain` instead, so the
+     whole valley frame (both statues) is visible; the letterbox is filled
+     by .fillTone above. Desktop (>1280px, ~16:9, no crop) is untouched. */
+  @media (min-width: 641px) and (max-width: 1280px) {.about-chapter .fillTone { opacity: 1; }.about-chapter .transVid, .about-chapter .ambVid { object-fit: contain; }.about-chapter .bgEnd { background-size: contain; }
+  }/* Stacked manga panels for phones (v1.8): two strips that only exist
+     on <=640px, filling the top/bottom of the portrait frame so the
+     valley band in the middle is never flanked by flat black. */
+.about-chapter .mPanel { display: none; }
+
+  /* v1.8 phone (<=640px): same fix as tablet, worse crop. On a portrait
+     phone (e.g. 390x844) `cover` showed only ~26% of the 16:9 frame width
+     — just the centre waterfall strip, both statues cropped out. On phones
+     the media is shown with `contain` too, so the whole valley frame is
+     visible; the letterbox is filled by .fillTone, not flat black.
+     v1.8 revised: that left the top/bottom blank black on phones, same
+     as hero before v2.8.4. So only the VIDEOS stay `contain`; the still
+     (.bgEnd) goes back to `cover` as a backdrop that fills the screen,
+     and two fixed manga panels (chapter header on top, story tag at the
+     bottom) fill the viewport edges. The stage itself gets the valley
+     still as a safety-net background, so no gap is ever flat black. */
+  @media (max-width: 640px) {.about-chapter .fillTone { opacity: 1; }.about-chapter .transVid, .about-chapter .ambVid { object-fit: contain; }.about-chapter .bgEnd { background-size: cover; }.about-chapter .stage { background: #060606 url("../proto-about/assets/about-end.webp") center / cover no-repeat; }.about-chapter .mPanel {
+      display: flex; position: fixed; left: 0; right: 0; z-index: 3;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; pointer-events: none; overflow: hidden;
+      color: #f4f4f4; text-align: center;
+    }.about-chapter .mPanel.top {
+      top: 0; height: 18vh; border-bottom: 3px solid #f4f4f4;
+      background-image:
+        linear-gradient(rgba(6,6,6,.35), rgba(6,6,6,.15) 45%, rgba(6,6,6,.55)),
+        url("../proto-about/assets/about-end.webp");
+      background-size: cover, cover; background-position: center 15%, center 15%;
+    }.about-chapter .mPanel.bottom {
+      bottom: 0; height: 18vh; border-top: 3px solid #f4f4f4;
+      background-image:
+        linear-gradient(rgba(6,6,6,.55), rgba(6,6,6,.35) 55%, rgba(6,6,6,.65)),
+        radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1.35px),
+        url("../proto-about/assets/about-end.webp");
+      background-size: cover, 6px 6px, cover;
+      background-position: center 85%, center, center 85%;
+    }.about-chapter .mPanel .mp-big { font-family: "AntonLocal", Impact, sans-serif; font-size: 26px; letter-spacing: .18em; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.7); background: rgba(6,6,6,.72); border: 2px solid #f4f4f4; padding: 7px 12px; box-shadow: 3px 3px 0 rgba(0,0,0,.55); }.about-chapter .mPanel .mp-small { font-size: 10px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; background: rgba(6,6,6,.72); padding: 4px 8px; }.about-chapter .mPanel.bottom .mp-big { font-size: 18px; letter-spacing: .22em; }
+  }
+
+  /* --- proto-story v1: About becomes a scrolling section; its media layers
+         pin to the top viewport-height of the section instead of the window --- */
+  .about-chapter { position: relative; }
+  .about-chapter .stage { position: relative; inset: auto; min-height: 100svh; overflow: visible;
+    background: #060606 url("../proto-about/assets/about-end.webp") center / cover no-repeat; }
+  .about-chapter .content { min-height: 100svh; }
+  .about-chapter .fillTone, .about-chapter .transVid, .about-chapter .bgEnd,
+  .about-chapter .ambVid, .about-chapter .shade, .about-chapter .halftone {
+    position: absolute; top: 0; left: 0; right: 0; height: 100svh; }
+  .about-chapter .frame { position: absolute; }
+  .about-chapter .mPanel { position: absolute; }
+  .about-chapter .replay, .about-chapter .back { position: absolute; }
+  /* The "playing" chip is transient: hidden until the section is armed. */
+  .about-chapter .playing { opacity: 0; }
+  .about-chapter .stage.armed:not(.landed) .playing { opacity: 1; }
+
+  /* ============ Chapter 3 — Experience, Storm 4 carousel (from the spec) ============ */
+  .exp-chapter { position: relative; overflow: hidden; background: #060606; }
+  .exp-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .exp-bg img, .exp-bg video { position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center; }
+  .exp-bg .exp-shade { position: absolute; inset: 0;
+    background: linear-gradient(rgba(6,6,6,.55), rgba(6,6,6,.25) 40%, rgba(6,6,6,.72)); }
+  .exp-inner { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto;
+    padding: 90px 24px 100px; text-align: center; }
+  .exp-head .sfx { display: inline-block; font-size: clamp(15px, 2vw, 21px); font-weight: 800;
+    letter-spacing: .1em; color: #0a0a0a; background: #f4f4f4; border: 2px solid #0a0a0a;
+    padding: 3px 10px 4px; box-shadow: 2px 2px 0 rgba(0,0,0,.55); transform: rotate(-6deg); }
+  .exp-head .balloon { margin-top: 16px; font-size: 12px; font-weight: 700;
+    letter-spacing: .34em; text-transform: uppercase; }
+  .exp-head h2 { margin-top: 10px; font-family: "AntonLocal", Impact, sans-serif;
+    font-size: clamp(38px, 6vw, 64px); letter-spacing: .045em; text-transform: uppercase;
+    color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.6); line-height: 1.1; }
+  .exp-head .brush { display: block; margin: 12px auto 0; }
+  .exp-head .chapline { margin-top: 10px; font-size: 12px; font-weight: 700; letter-spacing: .3em;
+    text-transform: uppercase; color: #e8e8e8; }
+  /* Horizontal route progress: 0% / 50% / 100% at panels 01 / 02 / 03. */
+  .exp-route { position: relative; height: 4px; max-width: 640px; margin: 30px auto 36px;
+    background: rgba(244,244,244,.22); }
+  .exp-route-fill { display: block; height: 100%; width: 0; background: #f4f4f4;
+    transition: width .5s ease; }
+  .exp-node { position: absolute; top: 50%; width: 12px; height: 12px; background: #060606;
+    border: 2px solid #f4f4f4; transform: translate(-50%, -50%) rotate(45deg); }
+  .exp-node.n0 { left: 0; } .exp-node.n1 { left: 50%; } .exp-node.n2 { left: 100%; }
+  .exp-node.on { background: #f4f4f4; }
+  /* Slides stack in one grid cell when JS is on; without JS they stack vertically. */
+  .exp-viewport { text-align: left; }
+  .exp-carousel.js .exp-viewport { display: grid; }
+  .exp-carousel.js .exp-slide { grid-area: 1 / 1; visibility: hidden; }
+  .exp-carousel.js .exp-slide.is-active, .exp-carousel.js .exp-slide.is-exiting { visibility: visible; }
+  .exp-slide { border: 3px solid #f4f4f4; background: rgba(6,6,6,.86); padding: 26px 26px 24px;
+    box-shadow: 0 0 0 1px rgba(6,6,6,.9), 0 10px 40px rgba(0,0,0,.55); }
+  .exp-grid { display: grid; grid-template-columns: 55% 45%; gap: 28px; align-items: start; }
+  .exp-kicker { font-size: 11px; font-weight: 800; letter-spacing: .34em; text-transform: uppercase; }
+  .exp-title { margin-top: 10px; font-family: "AntonLocal", Impact, sans-serif;
+    font-size: clamp(30px, 4vw, 52px); letter-spacing: .04em; text-transform: uppercase;
+    color: #fff; line-height: 1.05; }
+  .exp-brush { display: block; margin-top: 10px; }
+  .exp-co { margin-top: 12px; font-size: clamp(13px, 1.6vw, 16px); font-weight: 700; letter-spacing: .06em; }
+  .exp-date { margin-top: 4px; font-size: 13px; color: #d8d8d8; }
+  .exp-points { margin-top: 16px; padding-left: 18px; list-style: square; }
+  .exp-points li { margin-top: 7px; font-size: clamp(13px, 1.5vw, 15px); line-height: 1.55; color: #f2f2f2; }
+  .exp-points li::marker { color: #f4f4f4; }
+  .exp-visual { position: relative; overflow: hidden; border: 2px solid #f4f4f4;
+    aspect-ratio: 3 / 1; }
+  .exp-visual img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+  .exp-visual::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(255,255,255,.14) 1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 55%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 55%); }
+  .exp-koma { position: absolute; top: 10px; right: 10px; z-index: 2; writing-mode: vertical-rl;
+    font-size: 13px; font-weight: 700; letter-spacing: .3em; color: #fff;
+    background: rgba(6,6,6,.82); border: 2px solid #f4f4f4; padding: 8px 5px; }
+  /* Description strip, full width under the grid. */
+  .exp-sum { margin-top: 22px; border: 2px solid #f4f4f4; background: rgba(6,6,6,.8);
+    padding: 12px 16px; font-size: clamp(13px, 1.6vw, 15px); line-height: 1.6; text-align: center; }
+  /* Action bar: Prev / dots + counter / Next. */
+  .exp-bar { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .exp-btn { min-width: 120px; background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4;
+    font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+    padding: 12px 16px; cursor: pointer; }
+  .exp-btn:hover { background: #f4f4f4; color: #0c0c0c; }
+  .exp-btn .arr-h { display: none; }
+  .exp-mid { display: flex; align-items: center; gap: 16px; }
+  .exp-dots { display: flex; gap: 10px; }
+  .exp-dot { width: 12px; height: 12px; padding: 0; background: #060606; border: 2px solid #f4f4f4;
+    transform: rotate(45deg); cursor: pointer; }
+  .exp-dot[aria-current="true"] { background: #f4f4f4; }
+  .exp-count { font-size: 13px; font-weight: 800; letter-spacing: .3em; white-space: nowrap; }
+  /* Enter / exit: translate-x + fade, 400-600ms, children stagger via --d. */
+  .exp-carousel.js.in-view .exp-slide.is-active .exp-anim {
+    animation: expIn .5s cubic-bezier(.2,.7,.3,1) both; animation-delay: var(--d, 0ms); }
+  .exp-carousel.js .exp-slide.is-exiting { animation: expOut .45s ease both; }
+  @keyframes expIn { from { opacity: 0; transform: translateX(var(--enter, 40px)); }
+    to { opacity: 1; transform: none; } }
+  @keyframes expOut { from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateX(var(--exit, -40px)); } }
+  @media (max-width: 1279px) {
+    .exp-grid { grid-template-columns: 1fr; }
+    .exp-visual { order: -1; }
+  }
+  @media (max-width: 768px) {
+    .exp-bg video { display: none; }
+    .exp-bg img { object-position: center 30%; }
+    .exp-visual { aspect-ratio: 16 / 9; }
+    .exp-slide { padding: 20px 18px; }
+    .exp-btn { min-width: 0; flex: 1; min-height: 44px; padding: 12px 10px; }
+    .exp-btn .arr-v { display: none; }
+    .exp-btn .arr-h { display: inline; }
+    .exp-bar { flex-wrap: wrap; }
+    .exp-mid { order: -1; width: 100%; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .exp-carousel.js.in-view .exp-slide.is-active .exp-anim,
+    .exp-carousel.js .exp-slide.is-exiting { animation: none !important; }
+    .exp-route-fill { transition-duration: .01ms; }
+  }
+
+</style>
+</head>
+<body>
+<nav class="chapNav" aria-label="Chapter">
+  <a href="#heroSec" data-chap="0" class="is-active"><span>一</span></a>
+  <a href="#aboutSec" data-chap="1"><span>二</span></a>
+  <a href="#expSec" data-chap="2"><span>三</span></a>
+</nav>
+<section class="hero-chapter chapter" id="heroSec" aria-label="Chapter 1 — Hero">
+  <div class="stage state-welcome" id="heroStage">
+    <div class="fillTone" aria-hidden="true"></div>
+    <div class="bg wideSharp"></div>
+    <video class="flight" id="flightVid" muted playsinline preload="auto" src="../proto-hero/zoom-flight.mp4"></video>
+    <div class="bg wideBlur"></div>
+    <div class="bg bgOut"></div>
+    <div class="shade"></div>
+    <div class="heroTone" aria-hidden="true"></div>
+    <div class="heroHalftone" aria-hidden="true"></div>
+    <div class="toneSeam" aria-hidden="true"></div>
+    <div class="heroFrame" aria-hidden="true"></div>
+
+    <div class="hero" aria-hidden="true">
+      <div class="speedlines" aria-hidden="true"></div>
+      <div class="narration fade d0">
+        <span class="sfx" aria-hidden="true">ドドン</span>
+        <h2 class="fade d1">Ryan Fahri Atanto</h2>
+        <p class="role fade d2">Network Operation Engineer</p>
+        <p class="tag"><span id="typed"></span><span class="caret" id="caret" style="display:none"></span></p>
+      </div>
+    </div>
+
+    <p class="hvtext right" aria-hidden="true">第一話</p>
+    <p class="hvtext left" aria-hidden="true">ポートフォリオ</p>
+    <img class="sumi a" src="../proto-hero/assets/ink-splash.png" alt="" aria-hidden="true">
+    <img class="sumi b" src="../proto-hero/assets/ink-splash-dark.png" alt="" aria-hidden="true">
+    <button type="button" class="scrollCue" id="heroScrollCue" aria-label="Scroll ke About"><span>SCROLL</span><i class="arrow"></i></button>
+    <div class="tone" aria-hidden="true"></div>
+    <div class="wframe" aria-hidden="true"></div>
+    <div class="splat a" aria-hidden="true"></div>
+    <div class="splat b" aria-hidden="true"></div>
+    <div class="splat c" aria-hidden="true"></div>
+    <div class="splat d" aria-hidden="true"></div>
+    <div class="chapTag" aria-hidden="true"><span class="big">第一話</span><span class="small">ポートフォリオ</span></div>
+    <p class="vtext right" aria-hidden="true">ようこそ、私のポートフォリオへ</p>
+    <p class="vtext left" aria-hidden="true">物語が始まる</p>
+    <div class="welcome" id="welcome" role="button" tabindex="0" aria-label="Start">
+      <h1>Welcome to<br>my Portfolio</h1>
+      <p class="press">— Press Enter —</p>
+    </div>
+
+    <div class="mPanel top" aria-hidden="true"><span class="mp-big">第一話</span><span class="mp-small">Portfolio — Chapter 1</span></div>
+    <div class="mPanel bottom" aria-hidden="true"><span class="mp-big">物語が始まる</span><span class="mp-small">The story begins</span></div>
+
+    <div class="ink" id="ink" aria-hidden="true">
+      <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+        <path id="inkBlot" fill="#060606" d=""/>
+      </svg>
+    </div>
+  </div>
+  <button class="replay" id="heroReplay">↺ PUTAR ULANG</button>
+
+</section>
+<section class="about-chapter chapter" id="aboutSec" aria-label="Chapter 2 — About">
+  <div class="stage" id="aboutStage">
+    <div class="fillTone" aria-hidden="true"></div>
+    <div class="mPanel top" aria-hidden="true"><span class="mp-big">第二話</span><span class="mp-small">Chapter 2 — About</span></div>
+    <div class="mPanel bottom" aria-hidden="true"><span class="mp-big">始まり</span><span class="mp-small">Where it all began</span></div>
+    <div class="bgEnd" aria-hidden="true"></div>
+    <video class="ambVid" id="ambVid" muted playsinline loop preload="auto" src="../proto-about/assets/valley-ambient.mp4"></video>
+    <video class="transVid" id="transVid" muted playsinline preload="auto" src="../proto-about/assets/valley-transition.mp4"></video>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="halftone" aria-hidden="true"></div>
+    <div class="frame" aria-hidden="true"></div>
+
+    <div class="content">
+      <div class="chapTag fade d1"><span class="jp">第二話</span><span class="en">Chapter 2 — About</span></div>
+      <h1 class="fade d2">Where It All Began</h1>
+      <p class="intro fade d2">Three chapters of how I got here — from the field, away from it, and back again.</p>
+
+      <div class="panels">
+        <article class="panel fade d3">
+          <span class="num">01</span>
+          <button type="button" class="closeBtn" aria-label="Tutup fokus">✕</button>
+          <p class="year">2021</p>
+          <h3>Network Engineer</h3>
+          <p class="company">PT Boombas Carlo Medianet</p>
+          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>▶ SELECT</span></p></div>
+          <div class="desc"><ul hidden aria-hidden="true">
+            <li>4–8 tickets a day, resolved in the field</li>
+            <li>Installations, wireless towers &amp; fiber</li>
+            <li>Hands-on with the network, every day</li>
+          </ul></div>
+        </article>
+
+        <article class="panel fade d3">
+          <span class="num">02</span>
+          <button type="button" class="closeBtn" aria-label="Tutup fokus">✕</button>
+          <p class="year">2024</p>
+          <h3>Housekeeping, Public Area</h3>
+          <p class="company">Griya Persada Hotel</p>
+          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>▶ SELECT</span></p></div>
+          <div class="desc"><ul hidden aria-hidden="true">
+            <li>A detour off the network</li>
+            <li>Public-area housekeeping</li>
+            <li>Not network work — a different craft</li>
+          </ul></div>
+        </article>
+
+        <article class="panel fade d4">
+          <span class="num">03</span>
+          <button type="button" class="closeBtn" aria-label="Tutup fokus">✕</button>
+          <p class="year">2025</p>
+          <h3>Network Operation Engineer</h3>
+          <p class="company">Biznet</p>
+          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>▶ SELECT</span></p></div>
+          <div class="desc"><ul hidden aria-hidden="true">
+            <li>3–7 maintenance tickets a day, under SLA</li>
+            <li>ODP checks in the field</li>
+            <li>Diagnosis with ping &amp; tracert</li>
+          </ul></div>
+        </article>
+      </div>
+
+      <div class="navRow fade d4">
+        <a class="back2" href="#heroSec">↑ HERO</a>
+        <button class="replay2">↺ PUTAR ULANG</button>
+      </div>
+      <button type="button" class="nextChap" data-target="expSec">LANJUT — CHAPTER 3 · EXPERIENCE ↓</button>
+    </div>
+
+    <p class="hvtext right" aria-hidden="true">第二話</p>
+    <p class="hvtext left" aria-hidden="true">始まり</p>
+    <div class="playing" aria-hidden="true"><span class="tri"></span><span>MEMUTAR TRANSISI</span></div>
+  </div>
+  <button class="replay" id="aboutReplay">↺ PUTAR ULANG</button>
+  <a class="back" href="#heroSec">↑ HERO</a>
+
+</section>
+<section class="exp-chapter chapter" id="expSec" aria-label="Chapter 3 — Experience">
+  <div class="exp-bg" aria-hidden="true">
+    <img src="../assets/experience/scene-jeju-nest.webp" alt="" width="1920" height="1080" loading="lazy">
+    <video id="expBgVid" muted loop playsinline preload="none" poster="../assets/experience/scene-jeju-nest.webp"></video>
+    <div class="exp-shade"></div>
+  </div>
+  <div class="exp-inner">
+    <div class="exp-head">
+      <span class="sfx" aria-hidden="true">ドドド</span>
+      <p class="balloon">Career</p>
+      <h2>Experience</h2>
+      <svg class="brush" width="96" height="12" viewBox="0 0 120 12" aria-hidden="true"><path d="M3 8 C 30 3, 70 2, 117 5 C 80 10, 35 11, 3 8 Z" fill="#ffffff"/></svg>
+      <p class="chapline">第三話 · Chapter 3 — Experience</p>
+    </div>
+    <div class="exp-route" aria-hidden="true"><span class="exp-route-fill" id="expRouteFill"></span><span class="exp-node n0 on" id="expNode0"></span><span class="exp-node n1" id="expNode1"></span><span class="exp-node n2" id="expNode2"></span></div>
+    <div class="exp-carousel" id="expCarousel" role="region" aria-roledescription="carousel" aria-label="Experience" tabindex="0">
+      <div class="exp-viewport" id="expViewport">
+<article class="exp-slide is-active" data-i="0" aria-roledescription="slide" aria-label="Panel 1 dari 3">
+      <div class="exp-grid">
+        <div class="exp-text">
+          <p class="exp-kicker exp-anim" style="--d:0ms">Career — 01 / 03</p>
+          <h3 class="exp-title exp-anim" style="--d:80ms">Network Operation Engineer</h3>
+          <svg class="exp-brush exp-anim" style="--d:120ms" width="96" height="12" viewBox="0 0 120 12" aria-hidden="true"><path d="M3 8 C 30 3, 70 2, 117 5 C 80 10, 35 11, 3 8 Z" fill="#ffffff"/></svg>
+          <p class="exp-co exp-anim" style="--d:160ms">PT Supra Primatama Nusantara (Biznet)</p>
+          <p class="exp-date exp-anim" style="--d:200ms">Mar 2025 – Present</p>
+          <ul class="exp-points"><li class="exp-anim" style="--d:320ms">Completed 3-7 customer maintenance tickets per day per SLA</li><li class="exp-anim" style="--d:390ms">Preventive maintenance on Fiber Optic Distribution Points (ODP)</li><li class="exp-anim" style="--d:460ms">Diagnosed issues using IP Config, Ping, and Tracert</li><li class="exp-anim" style="--d:530ms">Replaced damaged components (drop cables, connectors, ONT)</li><li class="exp-anim" style="--d:600ms">Collaborated with distribution and backbone teams</li><li class="exp-anim" style="--d:670ms">Completed product and technical certification programs</li></ul>
+        </div>
+        <div class="exp-visual exp-anim" style="--d:120ms">
+          <span class="exp-koma" aria-hidden="true">其の七</span>
+          <img src="../assets/experience/scene-city.webp" alt="" width="2736" height="912" loading="lazy">
+        </div>
+      </div>
+      <p class="exp-sum exp-anim" style="--d:280ms">Kembali ke jaringan. Menangani 3 sampai 7 tiket maintenance per hari sesuai SLA, preventive maintenance ODP, dan diagnosis fiber dengan ping dan tracert.</p>
+    </article><article class="exp-slide" data-i="1" aria-roledescription="slide" aria-label="Panel 2 dari 3">
+      <div class="exp-grid">
+        <div class="exp-text">
+          <p class="exp-kicker exp-anim" style="--d:0ms">Career — 02 / 03</p>
+          <h3 class="exp-title exp-anim" style="--d:80ms">Housekeeping, Public Area</h3>
+          <svg class="exp-brush exp-anim" style="--d:120ms" width="96" height="12" viewBox="0 0 120 12" aria-hidden="true"><path d="M3 8 C 30 3, 70 2, 117 5 C 80 10, 35 11, 3 8 Z" fill="#ffffff"/></svg>
+          <p class="exp-co exp-anim" style="--d:160ms">Griya Persada Convention Hotel &amp; Resort</p>
+          <p class="exp-date exp-anim" style="--d:200ms">Jul 2024 – Mar 2025</p>
+          <ul class="exp-points"><li class="exp-anim" style="--d:320ms">Maintained cleanliness in public areas for strong first impression</li><li class="exp-anim" style="--d:390ms">Worked efficiently during high-season periods</li><li class="exp-anim" style="--d:460ms">Responded promptly to guest requests and questions</li><li class="exp-anim" style="--d:530ms">Communicated actively with other departments</li></ul>
+        </div>
+        <div class="exp-visual exp-anim" style="--d:120ms">
+          <span class="exp-koma" aria-hidden="true">其の八</span>
+          <img src="../assets/experience/scene-bridge.webp" alt="" width="2736" height="912" loading="lazy">
+        </div>
+      </div>
+      <p class="exp-sum exp-anim" style="--d:280ms">Jeda dari jaringan. Menjaga public area tetap bersih di musim ramai, merespons permintaan tamu dengan cepat, dan berkoordinasi antar departemen.</p>
+    </article><article class="exp-slide" data-i="2" aria-roledescription="slide" aria-label="Panel 3 dari 3">
+      <div class="exp-grid">
+        <div class="exp-text">
+          <p class="exp-kicker exp-anim" style="--d:0ms">Career — 03 / 03</p>
+          <h3 class="exp-title exp-anim" style="--d:80ms">Network Engineer</h3>
+          <svg class="exp-brush exp-anim" style="--d:120ms" width="96" height="12" viewBox="0 0 120 12" aria-hidden="true"><path d="M3 8 C 30 3, 70 2, 117 5 C 80 10, 35 11, 3 8 Z" fill="#ffffff"/></svg>
+          <p class="exp-co exp-anim" style="--d:160ms">PT BOOMBAS CARLO MEDIANET</p>
+          <p class="exp-date exp-anim" style="--d:200ms">Feb 2021 – Jan 2024</p>
+          <ul class="exp-points"><li class="exp-anim" style="--d:320ms">Completed 4-8 service tickets per day (maintenance, inspections, installs)</li><li class="exp-anim" style="--d:390ms">Installed, configured, activated, and tested customer internet services</li><li class="exp-anim" style="--d:460ms">Preventive and corrective maintenance on wireless and fiber optic infrastructure</li><li class="exp-anim" style="--d:530ms">Replaced and realigned wireless AP antennas and tower equipment</li><li class="exp-anim" style="--d:600ms">Configured customer network devices and provided technical guidance</li><li class="exp-anim" style="--d:670ms">Collaborated with internal technical teams on complex issues</li></ul>
+        </div>
+        <div class="exp-visual exp-anim" style="--d:120ms">
+          <span class="exp-koma" aria-hidden="true">其の九</span>
+          <img src="../assets/experience/scene-fields.webp" alt="" width="2736" height="912" loading="lazy">
+        </div>
+      </div>
+      <p class="exp-sum exp-anim" style="--d:280ms">Awal karier. Menangani 4 sampai 8 tiket per hari di ISP lokal: instalasi dan aktivasi layanan, maintenance wireless dan fiber, dan realignment antena AP di tower.</p>
+    </article>
+      </div>
+      <div class="exp-bar">
+        <button type="button" class="exp-btn" id="expPrev" aria-label="Panel sebelumnya"><span class="arr-v">▲</span><span class="arr-h">◀</span> Sebelumnya</button>
+        <div class="exp-mid">
+          <div class="exp-dots" role="tablist" aria-label="Pilih panel">
+            <button type="button" class="exp-dot" data-i="0" role="tab" aria-label="Panel 1: Biznet" aria-current="true"></button>
+            <button type="button" class="exp-dot" data-i="1" role="tab" aria-label="Panel 2: Griya Persada" aria-current="false"></button>
+            <button type="button" class="exp-dot" data-i="2" role="tab" aria-label="Panel 3: Boombas" aria-current="false"></button>
+          </div>
+          <span class="exp-count" id="expCount" aria-live="polite">01 / 03</span>
+        </div>
+        <button type="button" class="exp-btn" id="expNext" aria-label="Panel berikutnya">Berikutnya <span class="arr-v">▼</span><span class="arr-h">▶</span></button>
+      </div>
+    </div>
+    <button type="button" class="nextChap" data-target="heroSec">↑ KEMBALI KE ATAS</button>
+  </div>
+</section>
+<script>
+(function(){
+
+  const stage = document.getElementById("heroStage");
+  const typed = document.getElementById("typed");
+  const caret = document.getElementById("caret");
+  const blot = document.getElementById("inkBlot");
+  const TAGLINE = "A Network Operation Engineer from Klaten.\nFour years of fiber, faults, and field work — keeping an ISP network,\nand the people on it, connected.";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let running = false, typedTimer = null, inkRaf = null;
+
+  // Irregular ink-blot outlines (unit radii around the centre), drawn from code.
+  const CX = 500, CY = 300;
+  function makePoints(n, rMin, rMax, spikes) {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      pts.push({ a: (i / n) * Math.PI * 2, r: rMin + Math.random() * (rMax - rMin) });
+    }
+    for (let s = 0; s < spikes; s++) {
+      pts[Math.floor(Math.random() * n)].r *= 1.5 + Math.random() * 0.4;
+    }
+    return pts;
+  }
+  const OUTER = makePoints(22, 48, 102, 3);
+  const HOLE = makePoints(18, 50, 100, 2);
+  const HOLE_DX = 38, HOLE_DY = -22;
+  const SATS = [];
+  for (let i = 0; i < 5; i++) {
+    const a = Math.random() * Math.PI * 2;
+    SATS.push({
+      cx: CX + Math.cos(a) * (170 + Math.random() * 90),
+      cy: CY + Math.sin(a) * (130 + Math.random() * 70),
+      pts: makePoints(8, 14, 34, 2), f: 0.7 + Math.random() * 0.5
+    });
+  }
+  const ISLANDS = [];
+  for (let i = 0; i < 4; i++) {
+    ISLANDS.push({ idx: Math.floor(Math.random() * HOLE.length), pts: makePoints(7, 9, 20, 0) });
+  }
+  function smoothClosed(pts) {
+    const n = pts.length;
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const s = mid(pts[n - 1], pts[0]);
+    let d = `M${s[0].toFixed(1)},${s[1].toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], m = mid(p, pts[(i + 1) % n]);
+      d += `Q${p[0].toFixed(1)},${p[1].toFixed(1)} ${m[0].toFixed(1)},${m[1].toFixed(1)}`;
+    }
+    return d + "Z";
+  }
+  function ring(cx, cy, pts, scale) {
+    return smoothClosed(pts.map((p) => [cx + Math.cos(p.a) * p.r * scale, cy + Math.sin(p.a) * p.r * scale]));
+  }
+  function blotPath(grow, holeScale, satScale, tear) {
+    let d = ring(CX, CY, OUTER, grow);
+    if (holeScale > 0) {
+      const hp = HOLE.map((p) => [CX + HOLE_DX + Math.cos(p.a) * p.r * holeScale, CY + HOLE_DY + Math.sin(p.a) * p.r * holeScale]).reverse();
+      d += smoothClosed(hp);
+      if (tear > 0) {
+        for (const isl of ISLANDS) {
+          const hp2 = HOLE[isl.idx];
+          const dist = hp2.r * holeScale * 0.94;
+          d += ring(CX + HOLE_DX + Math.cos(hp2.a) * dist, CY + HOLE_DY + Math.sin(hp2.a) * dist, isl.pts, tear);
+        }
+      }
+    }
+    if (satScale > 0) {
+      for (const s of SATS) d += ring(s.cx, s.cy, s.pts, satScale * s.f);
+    }
+    return d;
+  }
+
+  // Droplets that fly out with the splash.
+  (function buildDrops() {
+    const box = document.getElementById("ink");
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement("i");
+      el.className = "drop";
+      const size = 6 + Math.random() * 15;
+      el.style.width = size + "px";
+      el.style.height = size * (0.6 + Math.random() * 0.5) + "px";
+      el.style.setProperty("--a", Math.round(Math.random() * 360) + "deg");
+      el.style.setProperty("--d", Math.round(120 + Math.random() * 260) + "px");
+      box.appendChild(el);
+    }
+  })();
+
+  function playInk() {
+    stage.classList.add("ink-on");
+    const T_GROW = 300, T_HOLD = 120, T_OPEN = 900;
+    const T1 = T_GROW, T2 = T_GROW + T_HOLD, T3 = T2 + T_OPEN;
+    let tick = 0;
+    const t0 = performance.now();
+    const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+    const easeOutBack = (x) => { const c = 1.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+    function frame(now) {
+      const t = now - t0;
+      if (++tick % 2 && t < T3) { inkRaf = requestAnimationFrame(frame); return; }
+      if (t < T1) {
+        const p = t / T_GROW;
+        blot.setAttribute("d", blotPath(0.15 + easeOutBack(p) * 8.45, 0, easeOut(p), 0));
+      } else if (t < T2) {
+        blot.setAttribute("d", blotPath(8.6, 0, 1, 0));
+        stage.classList.add("ink-open");
+      } else if (t < T3) {
+        const p = (t - T2) / T_OPEN;
+        const tear = p < .55 ? 0 : (p > .8 ? Math.max(0, 1 - (p - .8) / .2) : (p - .55) / .25);
+        const sat = 1 - Math.min(1, Math.max(0, (p - .45) / .45));
+        blot.setAttribute("d", blotPath(8.6, Math.pow(p, 1.6) * 13, sat * sat, tear));
+      } else {
+        stage.classList.remove("ink-on", "ink-open");
+        blot.setAttribute("d", "");
+        inkRaf = null;
+        return;
+      }
+      inkRaf = requestAnimationFrame(frame);
+    }
+    inkRaf = requestAnimationFrame(frame);
+  }
+
+  function typeTagline() {
+    caret.style.display = "inline-block";
+    let i = 0;
+    typedTimer = setInterval(() => {
+      typed.textContent = TAGLINE.slice(0, ++i);
+      if (i >= TAGLINE.length) { clearInterval(typedTimer); setTimeout(() => caret.style.display = "none", 2400); }
+    }, 34);
+  }
+
+  const vid = document.getElementById("flightVid");
+  vid.load();
+  let landed = false;
+  // All pending timers, so reset() can cancel them. Without this, a
+  // landHero/typeTagline timer fired AFTER replay re-added the hero
+  // class on top of the welcome screen, and welcome + hero overlapped.
+  let timers = [];
+  function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function landHero() {
+    if (landed) return;
+    landed = true;
+    stage.classList.remove("flying", "pushin");
+    stage.classList.add("hero");
+    later(typeTagline, 850);
+    later(() => { running = false; vid.pause(); }, 1300);
+  }
+  function fallbackFlight() {
+    if (landed) return;
+    stage.classList.add("pushin");
+    later(landHero, 2350);
+  }
+  vid.addEventListener("ended", landHero);
+  vid.addEventListener("error", () => { if (running && !landed) fallbackFlight(); });
+
+  function start() {
+    if (running) return;
+    running = true;
+    if (reduced) {
+      stage.classList.remove("state-welcome");
+      stage.classList.add("hero");
+      typed.textContent = TAGLINE;
+      running = false;
+      return;
+    }
+    clearTimers();
+    landed = false;
+    stage.classList.remove("state-welcome");
+    playInk();
+    later(() => {
+      if (vid.readyState >= 3) {
+        stage.classList.add("flying");
+        vid.currentTime = 0;
+        const p = vid.play();
+        if (p) p.catch(fallbackFlight);
+        // Video is 3.92s; backup landing just after it ends, so a missed
+        // 'ended' event can only freeze the last frame for ~180ms, not 680ms.
+        later(landHero, 4100);
+      } else {
+        fallbackFlight();
+      }
+    }, 330);
+  }
+
+  function reset() {
+    clearTimers();
+    clearInterval(typedTimer);
+    typedTimer = null;
+    if (inkRaf) cancelAnimationFrame(inkRaf);
+    inkRaf = null;
+    blot.setAttribute("d", "");
+    typed.textContent = "";
+    caret.style.display = "none";
+    vid.pause();
+    vid.currentTime = 0;
+    landed = false;
+    stage.classList.remove("hero", "pushin", "flying", "ink-on", "ink-open");
+    stage.classList.add("state-welcome");
+    running = false;
+  }
+
+  document.getElementById("welcome").addEventListener("click", start);
+  document.getElementById("heroReplay").addEventListener("click", reset);
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const r = stage.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) start(); // only while Hero is on screen
+  });
+  document.getElementById("heroScrollCue").addEventListener("click", () => {
+    document.getElementById("aboutSec").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  });
+
+})();
+</script>
+<script>
+(function(){
+
+  const stage = document.getElementById("aboutStage");
+  const vid = document.getElementById("transVid");
+  const amb = document.getElementById("ambVid");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let landed = false, safetyTimer = null, ambTimer = null;
+
+  // The ambient loop is a different render of the same aerial frame
+  // (measured mean frame diff ~24/255 vs the transition's last frame),
+  // so it crossfades in over the still instead of cutting hard.
+  function startAmbient() {
+    if (reduced) return;
+    amb.currentTime = 0;
+    const p = amb.play();
+    if (p) p.catch(() => {});
+    clearTimeout(ambTimer);
+    ambTimer = setTimeout(() => {
+      if (!amb.paused && amb.currentTime > 0) stage.classList.add("ambOn");
+    }, 600);
+  }
+  amb.addEventListener("playing", () => stage.classList.add("ambOn"));
+  amb.addEventListener("error", () => stage.classList.remove("ambOn"));
+
+  function stopAmbient() {
+    clearTimeout(ambTimer);
+    stage.classList.remove("ambOn");
+    amb.pause();
+    amb.currentTime = 0;
+  }
+
+  function land() {
+    if (landed) return;
+    landed = true;
+    stage.classList.add("landed");
+    clearTimeout(safetyTimer);
+    startAmbient();
+    setTimeout(() => { vid.pause(); }, 700);
+  }
+
+  function playTransition() {
+    landed = false;
+    clearFocus();
+    stage.classList.remove("landed");
+    stopAmbient();
+    clearTimeout(safetyTimer);
+    vid.currentTime = 0;
+    const p = vid.play();
+    if (p) p.catch(land);
+    // Safety net: land even if 'ended' never fires (e.g. autoplay hiccup).
+    safetyTimer = setTimeout(land, 5200);
+  }
+
+  vid.addEventListener("ended", land);
+  vid.addEventListener("error", land);
+
+  /* Direction C — click/tap a panel to focus it (manga-reader focus mode).
+     Click/tap is the trigger (works on phones); hover is only a hint.
+     Click the focused panel again, the ✕ button, outside the panels,
+     or Esc to return to the normal 3-panel view. */
+  const panelsWrap = document.querySelector("#aboutSec .panels");
+  const panels = [...document.querySelectorAll("#aboutSec .panel")];
+  let focused = null;
+
+  function compactHeight(p) {
+    // This panel's own compact height (header only) at the width its
+    // column will have once closed. Measured off a throwaway clone:
+    // the live siblings are stretched to the focused row's height, so
+    // their offsetHeight is NOT the compact height.
+    const cs = getComputedStyle(panelsWrap);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const tracks = cs.gridTemplateColumns.trim().split(/\s+/).length;
+    const colW = tracks > 1
+      ? (panelsWrap.clientWidth - gap * (tracks - 1)) / tracks
+      : panelsWrap.clientWidth;
+    const c = p.cloneNode(true);
+    c.classList.remove("is-focused", "closing");
+    const cul = c.querySelector("ul");
+    if (cul) cul.hidden = true;
+    c.style.cssText = "position:fixed;left:-9999px;top:0;visibility:hidden;"
+      + "transform:none;width:" + colW + "px;height:auto;margin:0;";
+    document.body.appendChild(c);
+    const h = c.offsetHeight;
+    c.remove();
+    return h;
+  }
+  function closeTargetHeight() {
+    // Height the focused panel will render at once closed. In a
+    // multi-column grid the row is as tall as its tallest panel and the
+    // panels stretch to it, so the target is the MAX of the three
+    // panels' own compact heights — a short panel's own content height
+    // would leave it short and it would pop up when the lock is
+    // released. In a single-column layout each panel is its own row,
+    // so the target is the focused panel's own compact height.
+    const own = compactHeight(focused);
+    const tracks = getComputedStyle(panelsWrap).gridTemplateColumns.trim().split(/\s+/).length;
+    if (tracks <= 1) return own;
+    return Math.max(own, ...panels.filter((q) => q !== focused).map(compactHeight));
+  }
+  function clearFocus() {
+    if (!focused) return;
+    const p = focused, ul = p.querySelector("ul");
+    // Lock the height explicitly and animate it H0 -> H1 over 0.45s.
+    // border-box is global, so offsetHeight IS the height value. H1 is
+    // the height the panel will render at once closed (see
+    // closeTargetHeight). The height then follows ONE monotonic ease
+    // curve whatever the text does inside (columns narrowing, header
+    // re-wrapping), so the panel can never stretch down or snap back
+    // mid-close. The columns use their plain 0.45s transition — no
+    // delay trick (it never ran: the columns snapped to final widths
+    // in one frame).
+    const h0 = p.offsetHeight;
+    const h1 = closeTargetHeight();
+    p.classList.remove("is-focused");
+    p.classList.add("closing");
+    p.setAttribute("aria-expanded", "false");
+    focused = null;
+    panelsWrap.classList.remove("has-focus", "f0", "f1", "f2");
+    p.style.height = h0 + "px";
+    void p.offsetHeight; // commit h0 so the h0 -> h1 transition runs
+    p.style.height = h1 + "px";
+    // After the 0.45s height transition: drop the lock, drop .closing,
+    // and only then hide the list from layout/a11y.
+    clearTimeout(p._closeTimer);
+    p._closeTimer = setTimeout(() => {
+      p.classList.remove("closing");
+      p.style.height = "";
+      if (ul && !ul.hidden) {
+        ul.hidden = true;
+        ul.setAttribute("aria-hidden", "true");
+      }
+    }, 500);
+  }
+  function setFocus(p) {
+    if (!landed) return; // panels are invisible during the transition
+    if (focused === p) { clearFocus(); return; }
+    clearFocus();
+    // A fresh focus animates columns + rows together: drop any close
+    // state a previous close left behind (explicit height lock,
+    // .closing, pending close timer).
+    clearTimeout(p._closeTimer);
+    p.classList.remove("closing");
+    p.style.height = "";
+    focused = p;
+    const i = panels.indexOf(p);
+    const ul = p.querySelector("ul");
+    const desc = p.querySelector(".desc");
+    ul.hidden = false;
+    ul.setAttribute("aria-hidden", "false");
+    void desc.offsetHeight; // commit the 0fr state so the row transition runs
+    p.classList.add("is-focused");
+    p.setAttribute("aria-expanded", "true");
+    panelsWrap.classList.add("has-focus", "f" + i);
+    if (!reduced) p.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  panels.forEach((p) => {
+    p.setAttribute("tabindex", "0");
+    p.setAttribute("role", "button");
+    p.setAttribute("aria-expanded", "false");
+    p.addEventListener("click", (e) => {
+      if (e.target.closest(".closeBtn")) return;
+      setFocus(p);
+    });
+    p.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFocus(p); }
+      if (e.key === "Escape") { e.preventDefault(); clearFocus(); p.blur(); }
+    });
+  });
+  document.querySelectorAll("#aboutSec .closeBtn").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    clearFocus();
+  }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") clearFocus(); });
+  document.querySelector("#aboutSec .content").addEventListener("click", (e) => {
+    if (!e.target.closest(".panel")) clearFocus();
+  });
+
+  document.querySelectorAll("#aboutSec .replay, #aboutSec .replay2").forEach((b) => b.addEventListener("click", playTransition));
+
+  // Story page: the valley transition does NOT autoplay on page load
+  // (that was the black-screen first visit). It plays only once, when
+  // the About section scrolls into view.
+  let aboutArmed = false;
+  const aboutSec = document.getElementById("aboutSec");
+  function armAbout() {
+    if (aboutArmed) return;
+    aboutArmed = true;
+    stage.classList.add("armed");
+    if (reduced) { land(); return; }
+    const p = vid.play();
+    if (p) p.catch(land);
+    safetyTimer = setTimeout(land, 5200);
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries, obs) => {
+      if (entries.some((e) => e.isIntersecting)) { armAbout(); obs.disconnect(); }
+    }, { threshold: 0.2 }).observe(aboutSec);
+  } else {
+    armAbout();
+  }
+
+})();
+</script>
+<script>
+(function(){
+  var root = document.getElementById("expCarousel");
+  var viewport = document.getElementById("expViewport");
+  var slides = Array.prototype.slice.call(viewport.querySelectorAll(".exp-slide"));
+  var dots = Array.prototype.slice.call(root.querySelectorAll(".exp-dot"));
+  var count = document.getElementById("expCount");
+  var fill = document.getElementById("expRouteFill");
+  var nodes = [document.getElementById("expNode0"), document.getElementById("expNode1"), document.getElementById("expNode2")];
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var current = 0, animating = false;
+  root.classList.add("js"); // hidden states are JS-only: without JS all 3 panels stack visible
+  function updateChrome(i) {
+    count.textContent = "0" + (i + 1) + " / 03";
+    fill.style.width = (i === 0 ? 0 : i === 1 ? 50 : 100) + "%";
+    nodes.forEach(function(n, k){ n.classList.toggle("on", k <= i); });
+    dots.forEach(function(d, k){ d.setAttribute("aria-current", k === i ? "true" : "false"); });
+    slides.forEach(function(s, k){ s.setAttribute("aria-hidden", k === i ? "false" : "true"); });
+  }
+  function showInstant(i) {
+    slides[current].classList.remove("is-active");
+    slides[i].classList.add("is-active");
+    current = i; updateChrome(i);
+  }
+  function goTo(next, dir) {
+    if (animating || next === current) return;
+    if (reduced) { showInstant(next); return; }
+    animating = true;
+    var prev = slides[current], incoming = slides[next];
+    prev.classList.remove("is-active");
+    prev.classList.add("is-exiting");
+    prev.style.setProperty("--exit", dir > 0 ? "-40px" : "40px");
+    incoming.style.setProperty("--enter", dir > 0 ? "40px" : "-40px");
+    incoming.classList.add("is-active");
+    current = next; updateChrome(next);
+    setTimeout(function(){
+      prev.classList.remove("is-exiting");
+      prev.style.removeProperty("--exit");
+      incoming.style.removeProperty("--enter");
+      animating = false;
+    }, 500);
+  }
+  function step(d){ goTo((current + d + slides.length) % slides.length, d); }
+  document.getElementById("expPrev").addEventListener("click", function(){ step(-1); });
+  document.getElementById("expNext").addEventListener("click", function(){ step(1); });
+  dots.forEach(function(d){
+    d.addEventListener("click", function(){
+      var i = parseInt(d.getAttribute("data-i"), 10);
+      goTo(i, i > current ? 1 : -1);
+    });
+  });
+  root.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); step(1); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); step(-1); }
+  });
+  var startX = null;
+  viewport.addEventListener("pointerdown", function(e){ startX = e.clientX; });
+  viewport.addEventListener("pointerup", function(e){
+    if (startX === null) return;
+    var dx = e.clientX - startX; startX = null;
+    if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+  });
+  updateChrome(0);
+  // Enter animation runs only once the section is actually seen.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function(entries, obs){
+      if (entries.some(function(en){ return en.isIntersecting; })) {
+        root.classList.add("in-view"); obs.disconnect();
+      }
+    }, { threshold: 0.15 }).observe(root);
+    // Backdrop video: desktop/tablet only, loads when the section is seen.
+    var bgVid = document.getElementById("expBgVid");
+    if (!reduced && window.innerWidth > 768) {
+      new IntersectionObserver(function(entries, obs){
+        if (entries.some(function(en){ return en.isIntersecting; })) {
+          if (!bgVid.getAttribute("src")) {
+            bgVid.src = "../assets/video/experience-loop.webm";
+            var p = bgVid.play(); if (p) p.catch(function(){});
+          }
+          obs.disconnect();
+        }
+      }, { threshold: 0.1 }).observe(root);
+    }
+  } else {
+    root.classList.add("in-view");
+  }
+})();
+
+// Shared: chapter nav buttons + progress dots.
+(function(){
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".nextChap").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.getElementById(b.getAttribute("data-target"))
+        .scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    });
+  });
+  var links = Array.prototype.slice.call(document.querySelectorAll(".chapNav a"));
+  var secs = ["heroSec", "aboutSec", "expSec"].map(function(id){ return document.getElementById(id); });
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          var i = secs.indexOf(en.target);
+          links.forEach(function(l, k){ l.classList.toggle("is-active", k === i); });
+        }
+      });
+    }, { threshold: 0.4 });
+    secs.forEach(function(s){ obs.observe(s); });
+  }
+})();
+
+</script>
+</body>
+</html>
