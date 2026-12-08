@@ -124,6 +124,7 @@
     position: relative; border: 3px solid #f4f4f4; background: rgba(6,6,6,.86);
     padding: 24px 22px 22px;
     box-shadow: 0 0 0 1px rgba(6,6,6,.9), 0 10px 40px rgba(0,0,0,.55);
+    display: flex; flex-direction: column;
   }
   .panel::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(244,244,244,.35); pointer-events: none; }
   .panel .num {
@@ -166,20 +167,25 @@
   @keyframes descIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes liIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  /* "[ SELECT ]" prompt inside each panel — the tap invitation, shown
+  /* "▶ SELECT" prompt inside each panel — the tap invitation, shown
      while the panel is still collapsed (replaces the old hint line under
      the panels). It lives in a .selectWrap whose rows animate 1fr → 0fr
      over 0.45s, mirroring .desc's 0fr → 1fr: on open the prompt collapses
      while the description expands, so the panel height moves on ONE
      smooth curve with no dip; on close the wrap expands back inside the
      explicit height lock. Spacing is padding (inside the clipped box),
-     not margin, so nothing is left over once collapsed. The gentle pulse
-     is the invitation to tap — nothing louder. */
-  .panel .selectWrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s ease; }
+     not margin, so nothing is left over once collapsed.
+     The panel is a flex column and the wrap has margin-top: auto, so the
+     prompt is pinned to the panel's bottom edge — all three prompts sit
+     on the same baseline even though the titles are 1 line (2021) vs
+     2 lines (2024, 2025). Small game-menu style: 10px text, ▶ cursor,
+     hard blink like PRESS ENTER, no bordered chip (the chip looked like
+     a button and was too big). */
+  .panel .selectWrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s ease; margin-top: auto; }
   .panel .selectWrap > .selectPrompt { overflow: hidden; min-height: 0; }
   .panel.is-focused .selectWrap { grid-template-rows: 0fr; }
   .selectPrompt {
-    font-size: 12px; font-weight: 800; letter-spacing: .28em;
+    font-size: 10px; font-weight: 800; letter-spacing: .3em;
     text-transform: uppercase; color: #f4f4f4; line-height: 1.4; white-space: nowrap;
     text-align: center;
     animation: selectBlink 1.15s steps(1) infinite;
@@ -188,11 +194,7 @@
      INSIDE the prompt's clipped content box. (Padding on the <p> itself
      would not collapse: it is part of the item's own box, so the row
      stopped at exactly 14px instead of 0.) */
-  .selectPrompt span {
-    display: inline-block; margin-top: 14px; padding: 8px 14px;
-    border: 2px solid #f4f4f4; background: #0a0a0a;
-    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
-  }
+  .selectPrompt span { display: inline-block; margin-top: 14px; }
   @keyframes selectBlink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
   @media (prefers-reduced-motion: reduce) { .selectPrompt { animation: none; } }
 
@@ -382,7 +384,7 @@
           <p class="year">2021</p>
           <h3>Network Engineer</h3>
           <p class="company">PT Boombas Carlo Medianet</p>
-          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>[ SELECT ]</span></p></div>
+          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>▶ SELECT</span></p></div>
           <div class="desc"><ul hidden aria-hidden="true">
             <li>4–8 tickets a day, resolved in the field</li>
             <li>Installations, wireless towers &amp; fiber</li>
@@ -396,7 +398,7 @@
           <p class="year">2024</p>
           <h3>Housekeeping, Public Area</h3>
           <p class="company">Griya Persada Hotel</p>
-          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>[ SELECT ]</span></p></div>
+          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>▶ SELECT</span></p></div>
           <div class="desc"><ul hidden aria-hidden="true">
             <li>A detour off the network</li>
             <li>Public-area housekeeping</li>
@@ -410,7 +412,7 @@
           <p class="year">2025</p>
           <h3>Network Operation Engineer</h3>
           <p class="company">Biznet</p>
-          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>[ SELECT ]</span></p></div>
+          <div class="selectWrap"><p class="selectPrompt" aria-hidden="true"><span>▶ SELECT</span></p></div>
           <div class="desc"><ul hidden aria-hidden="true">
             <li>3–7 maintenance tickets a day, under SLA</li>
             <li>ODP checks in the field</li>
