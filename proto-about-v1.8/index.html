@@ -181,14 +181,20 @@
   .selectPrompt {
     font-size: 12px; font-weight: 800; letter-spacing: .28em;
     text-transform: uppercase; color: #f4f4f4; line-height: 1.4; white-space: nowrap;
-    animation: selectPulse 2.2s ease-in-out infinite;
+    text-align: center;
+    animation: selectBlink 1.15s steps(1) infinite;
   }
   /* The 14px gap below the company line lives on the inner span — i.e.
      INSIDE the prompt's clipped content box. (Padding on the <p> itself
      would not collapse: it is part of the item's own box, so the row
      stopped at exactly 14px instead of 0.) */
-  .selectPrompt span { display: block; padding-top: 14px; }
-  @keyframes selectPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  .selectPrompt span {
+    display: inline-block; margin-top: 14px; padding: 8px 14px;
+    border: 2px solid #f4f4f4; background: #0a0a0a;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
+  }
+  @keyframes selectBlink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+  @media (prefers-reduced-motion: reduce) { .selectPrompt { animation: none; } }
 
   /* Direction C — click/tap a panel to focus it (manga-reader focus mode).
      Focused panel grows (wider grid column + slight scale); the other two dim.
