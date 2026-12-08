@@ -47,6 +47,11 @@
   }
   .stage.pushin .wideBlur, .stage.hero .wideBlur { opacity: 0; }
 
+  /* Stacked manga panels for phones (v2.8.5): two strips that only exist
+     on <=640px, filling the top/bottom of the portrait frame so the
+     video/hero band in the middle is never flanked by flat black. */
+  .mPanel { display: none; }
+
   /* Video flight layer (v1.6): same geometry as the .bg layers (inset -4%).
      v2.8.5: z-index 1 — the video must paint ABOVE the .bg still layers.
      In the DOM the video sits BEFORE .wideBlur/.bgOut, so in v2.8.4 the
@@ -200,6 +205,36 @@
     .stage.hero .wideBlur { transition: opacity .5s ease; }
     .stage.state-welcome .bgOut { transition: opacity .3s ease; }
     .stage.state-welcome .wideSharp { transition: opacity .3s ease, transform .3s ease; }
+
+    /* Stacked manga panels: top strip = chapter header over the blurred
+       village (sky/cliff), bottom strip = halftone + ink + story tag.
+       Each is 30vh, so the middle band (video / landed frame / narration)
+       sits between two real panels instead of black. They sit above the
+       .bg stills (z-index 1) and below the video, hero and welcome. */
+    .mPanel {
+      display: flex; position: absolute; left: 0; right: 0; z-index: 1;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; pointer-events: none; overflow: hidden;
+      color: #f4f4f4; text-align: center;
+    }
+    .mPanel.top {
+      top: 0; height: 30vh; border-bottom: 3px solid #f4f4f4;
+      background-image:
+        linear-gradient(rgba(6,6,6,.35), rgba(6,6,6,.15) 45%, rgba(6,6,6,.55)),
+        url("../proto-hero/village-out-blur.webp");
+      background-size: cover, cover; background-position: center 18%, center 18%;
+    }
+    .mPanel.bottom {
+      bottom: 0; height: 30vh; border-top: 3px solid #f4f4f4;
+      background-color: #060606;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.16) 1px, transparent 1.35px),
+        linear-gradient(to top, rgba(255,255,255,.07), rgba(255,255,255,0) 60%);
+      background-size: 6px 6px, 100% 100%;
+    }
+    .mPanel .mp-big { font-family: "AntonLocal", Impact, sans-serif; font-size: 30px; letter-spacing: .18em; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.7); }
+    .mPanel .mp-small { font-size: 10px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; }
+    .mPanel.bottom .mp-big { font-size: 20px; letter-spacing: .22em; }
   }
 
   /* Welcome */
@@ -290,6 +325,8 @@
 <body>
   <div class="stage state-welcome" id="stage">
     <div class="fillTone" aria-hidden="true"></div>
+    <div class="mPanel top" aria-hidden="true"><span class="mp-big">第一話</span><span class="mp-small">Portfolio — Chapter 1</span></div>
+    <div class="mPanel bottom" aria-hidden="true"><span class="mp-big">物語が始まる</span><span class="mp-small">The story begins</span></div>
     <div class="bg wideSharp"></div>
     <video class="flight" id="flightVid" muted playsinline preload="auto" src="../proto-hero/zoom-flight.mp4"></video>
     <div class="bg wideBlur"></div>
