@@ -174,22 +174,32 @@
     .flight { inset: 0; width: 100%; height: 100%; object-fit: contain; }
   }
 
-  /* v2.8.4 phone (<=640px): v2.8.3 fixed the crop with `contain`, but the
-     video then sat as a small centred band (390x219 on a 390x844 phone)
-     with empty screentone above and below it. Fix: only the VIDEO stays
-     `contain` (full frame visible), while the STILLS go back to `cover`
-     as a backdrop that fills the screen. During the flight the blurred
-     village still (.wideBlur, cover) stays visible behind the contain
-     video, so the top/bottom show blurred village, not empty space.
-     After landing, the final frame (.bgOut, cover) fills the screen
-     behind the hero panel the same way. The push-in fallback still
-     (.wideSharp, cover) also fills the screen. */
+  /* v2.8.5 phone (<=640px), revised: v2.8.4 fixed the crop with `contain`,
+     but the video then sat as a small centred band (390x219 on a 390x844
+     phone) with empty screentone above and below it. Fix: only the VIDEO
+     stays `contain` (full frame visible), while the STILLS go back to
+     `cover` as a backdrop that fills the screen. During the flight the
+     blurred village still (.wideBlur, cover) stays visible behind the
+     contain video, so the top/bottom show blurred village, not empty.
+     LANDING FIX: the final frame (.bgOut) must match the video's framing
+     at the moment of landing, or the picture jumps from a small band to
+     a full-screen crop. So on phones .bgOut is `contain` too — same band,
+     same centre as the video — with the blurred .wideBlur still filling
+     the top/bottom behind it. The crossfade is lengthened to .6s, and
+     .wideSharp no longer lingers for 1.8s over the landed frame. */
   @media (max-width: 640px) {
     .fillTone { opacity: 1; }
     .bg { inset: 0; background-size: cover; }
+    .bgOut { background-size: contain; }
     .wideSharp, .wideBlur { transform: scale(1); }
     .flight { inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .stage.flying .wideBlur { opacity: 1; }
+    .stage.hero .flight { transition: opacity .6s ease; }
+    .stage.hero .bgOut { transition: opacity .6s ease; }
+    .stage.hero .wideSharp { transition: opacity .5s ease; }
+    .stage.hero .wideBlur { transition: opacity .5s ease; }
+    .stage.state-welcome .bgOut { transition: opacity .3s ease; }
+    .stage.state-welcome .wideSharp { transition: opacity .3s ease, transform .3s ease; }
   }
 
   /* Welcome */
@@ -457,18 +467,24 @@
   const vid = document.getElementById("flightVid");
   vid.load();
   let landed = false;
+  // All pending timers, so reset() can cancel them. Without this, a
+  // landHero/typeTagline timer fired AFTER replay re-added the hero
+  // class on top of the welcome screen, and welcome + hero overlapped.
+  let timers = [];
+  function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
   function landHero() {
     if (landed) return;
     landed = true;
     stage.classList.remove("flying", "pushin");
     stage.classList.add("hero");
-    setTimeout(typeTagline, 850);
-    setTimeout(() => { running = false; vid.pause(); }, 1300);
+    later(typeTagline, 850);
+    later(() => { running = false; vid.pause(); }, 1300);
   }
   function fallbackFlight() {
     if (landed) return;
     stage.classList.add("pushin");
-    setTimeout(landHero, 2350);
+    later(landHero, 2350);
   }
   vid.addEventListener("ended", landHero);
   vid.addEventListener("error", () => { if (running && !landed) fallbackFlight(); });
@@ -483,16 +499,19 @@
       running = false;
       return;
     }
+    clearTimers();
     landed = false;
     stage.classList.remove("state-welcome");
     playInk();
-    setTimeout(() => {
+    later(() => {
       if (vid.readyState >= 3) {
         stage.classList.add("flying");
         vid.currentTime = 0;
         const p = vid.play();
         if (p) p.catch(fallbackFlight);
-        setTimeout(landHero, 4600);
+        // Video is 3.92s; backup landing just after it ends, so a missed
+        // 'ended' event can only freeze the last frame for ~180ms, not 680ms.
+        later(landHero, 4100);
       } else {
         fallbackFlight();
       }
@@ -500,13 +519,17 @@
   }
 
   function reset() {
+    clearTimers();
     clearInterval(typedTimer);
+    typedTimer = null;
     if (inkRaf) cancelAnimationFrame(inkRaf);
     inkRaf = null;
     blot.setAttribute("d", "");
     typed.textContent = "";
     caret.style.display = "none";
     vid.pause();
+    vid.currentTime = 0;
+    landed = false;
     stage.classList.remove("hero", "pushin", "flying", "ink-on", "ink-open");
     stage.classList.add("state-welcome");
     running = false;
