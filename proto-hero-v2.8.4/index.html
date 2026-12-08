@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype v2.8.4 — Manga Panel Hero (Phone: video penuh, atas-bawah terisi)</title>
+<style>
+  @font-face { font-family: "AntonLocal"; src: url("../proto-hero/Anton-Regular.ttf") format("truetype"); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #060606; overflow: hidden; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #f4f4f4; }
+
+  .stage { position: fixed; inset: 0; overflow: hidden; }
+
+  /* Tablet tone fill (v2.8.2): the full-bleed 16:9 media below is shown with
+     `contain` on tablet widths, so the frame is never cropped — the empty
+     letterbox area is filled with manga screentone instead of flat black. */
+  .fillTone {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1.35px),
+      linear-gradient(to bottom, rgba(255,255,255,.045), rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,.045));
+    background-size: 6px 6px, 100% 100%;
+  }
+
+  /* Scene layers: only transform + opacity animate (smoothness rule).
+     Blur lives on its own layer and fades by opacity — the filter itself never animates. */
+  .bg { position: absolute; inset: -4%; background-position: center; background-size: cover; background-repeat: no-repeat; will-change: transform, opacity; }
+  .bgOut {
+    background-image: url("../proto-hero/hero-end.webp");
+    opacity: 0;
+    transition: opacity .5s ease 1.55s;
+  }
+  .stage.pushin .bgOut, .stage.hero .bgOut { opacity: 1; }
+  .wideSharp {
+    background-image: url("../proto-hero/village-out.webp");
+    transform: scale(1.05);
+    transform-origin: 47% 60%;
+    transition: transform 2.2s cubic-bezier(.3, .6, .2, 1), opacity .45s ease 1.8s;
+  }
+  .stage.pushin .wideSharp, .stage.hero .wideSharp { transform: scale(3.1); }
+  .stage.hero .wideSharp { opacity: 0; }
+  .wideBlur {
+    background-image: url("../proto-hero/village-out-blur.webp");
+    transform: scale(1.05);
+    transition: opacity .8s ease .05s;
+  }
+  .stage.pushin .wideBlur, .stage.hero .wideBlur { opacity: 0; }
+
+  /* Video flight layer (v1.6): same geometry as the .bg layers (inset -4%). */
+  .flight {
+    position: absolute; inset: -4%; width: 108%; height: 108%;
+    object-fit: cover; opacity: 0; transition: opacity .45s ease;
+  }
+  .stage.flying .flight { opacity: 1; }
+  .stage.hero .flight { opacity: 0; transition: opacity .3s ease; }
+  .stage.flying .wideBlur { opacity: 0; }
+  .stage.flying .wideSharp { opacity: 0; transition: opacity .3s ease .2s; }
+  .stage.hero .bgOut { transition: opacity .3s ease; }
+  .shade { position: absolute; inset: 0; background: radial-gradient(ellipse 64% 46% at 50% 50%, rgba(5,5,5,.58), rgba(5,5,5,.24) 55%, transparent 76%); opacity: 0; transition: opacity .8s ease .35s; }
+  .stage.hero .shade { opacity: 1; }
+  .heroTone {
+    position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity .8s ease .3s;
+    background-image: radial-gradient(circle, rgba(0,0,0,.95) 1.7px, transparent 1.85px);
+    background-size: 5px 5px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.75) 100%);
+    mask-image: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,.75) 100%);
+  }
+  .stage.hero .heroTone { opacity: 1; }
+
+  /* v2.8 manga panel hero: frame, narration box, speed lines, tategaki, halftone, sumi, tone seam */
+  .heroFrame { position: absolute; inset: 14px; z-index: 5; border: 3px solid #f4f4f4; pointer-events: none; opacity: 0; transition: opacity .7s ease .25s; }
+  .heroFrame::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(244,244,244,.65); }
+  .stage.hero .heroFrame { opacity: 1; }
+  .heroHalftone {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .8s ease .4s;
+    background-image: radial-gradient(circle, rgba(255,255,255,.14) 1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+  }
+  .stage.hero .heroHalftone { opacity: 1; }
+  .toneSeam {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .8s ease .5s;
+    background-image: radial-gradient(circle, rgba(255,255,255,.16) 1px, transparent 1.3px);
+    background-size: 6px 6px;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  }
+  .stage.hero .toneSeam { opacity: 1; }
+  .speedlines {
+    position: absolute; left: 50%; top: 50%; width: 150vmin; height: 150vmin; z-index: 0; pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.12);
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.45) 0deg 2deg, transparent 2deg 8deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 72%);
+    mask-image: radial-gradient(circle, #000 0%, transparent 72%);
+    opacity: 0; transition: opacity .6s ease .35s, transform .9s ease .35s;
+  }
+  .stage.hero .speedlines { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .narration {
+    position: relative; z-index: 1; width: min(780px, calc(100vw - 44px));
+    border: 3px solid #f4f4f4; background: rgba(6,6,6,.84);
+    padding: 30px 36px 32px;
+    box-shadow: 0 0 0 1px rgba(6,6,6,.9), 0 10px 40px rgba(0,0,0,.55);
+  }
+  .hero .fade.d0 { transition-delay: .05s; }
+  .sfx {
+    position: absolute; top: -15px; right: 16px; z-index: 2;
+    font-size: clamp(15px, 2vw, 21px); font-weight: 800; letter-spacing: .1em; color: #0a0a0a;
+    background: #f4f4f4; border: 2px solid #0a0a0a; padding: 3px 10px 4px;
+    box-shadow: 2px 2px 0 rgba(0,0,0,.55);
+    transform: rotate(-6deg); opacity: 0; transition: opacity .5s ease .65s;
+  }
+  .stage.hero .sfx { opacity: 1; }
+  .hvtext {
+    position: absolute; z-index: 6; color: #fff; writing-mode: vertical-rl; letter-spacing: .42em;
+    font-size: clamp(12px, 1.7vw, 17px); font-weight: 700; text-shadow: 0 1px 0 rgba(0,0,0,.85);
+    background: rgba(6,6,6,.82); border: 2px solid #f4f4f4; padding: 12px 7px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
+    opacity: 0; transition: opacity .6s ease .5s; pointer-events: none;
+  }
+  .hvtext.right { right: 36px; top: 50%; transform: translateY(-50%); }
+  .hvtext.left { left: 36px; top: 50%; transform: translateY(-50%); font-size: clamp(10px, 1.4vw, 14px); }
+  .stage.hero .hvtext { opacity: .95; }
+  .sumi { position: absolute; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .8s ease .8s; }
+  .sumi.a { left: 26px; bottom: 26px; width: clamp(110px, 15vw, 190px); }
+  .sumi.b { right: 26px; top: 26px; width: clamp(90px, 12vw, 160px); transform: rotate(180deg); }
+  .stage.hero .sumi { opacity: .92; }
+  /* v2.8.1 scroll cue: never existed in proto-hero before (git log -S scroll: 0 hits) —
+     added new, manga-styled, bottom-centre of the hero, above the tone seam. */
+  .scrollCue {
+    position: absolute; left: 50%; bottom: 34px; z-index: 7; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    background: rgba(6,6,6,.82); border: 2px solid #f4f4f4; padding: 9px 14px 11px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,.55);
+    opacity: 0; transition: opacity .6s ease 1s; pointer-events: none;
+  }
+  .stage.hero .scrollCue { opacity: 1; animation: cueBob 1.6s ease-in-out infinite; }
+  @keyframes cueBob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(7px); } }
+  .scrollCue span {
+    font-size: 11px; font-weight: 700; letter-spacing: .42em; color: #fff;
+  }
+  .scrollCue .arrow {
+    width: 13px; height: 13px; border-right: 2.5px solid #fff; border-bottom: 2.5px solid #fff;
+    transform: rotate(45deg);
+  }
+  @media (max-width: 640px) {
+    .heroFrame { inset: 10px; }
+    .hvtext.left { display: none; }
+    .hvtext.right { top: 22px; left: 22px; right: auto; transform: none; font-size: 12px; }
+    .sumi.a { width: 92px; left: 20px; bottom: 20px; }
+    .sumi.b { width: 78px; right: 20px; top: 20px; }
+    .narration { padding: 22px 20px 24px; }
+    .scrollCue { bottom: 64px; padding: 8px 12px 10px; }
+    .scrollCue span { font-size: 10px; }
+    .scrollCue .arrow { width: 11px; height: 11px; }
+  }
+
+  /* v2.8.2 tablet (641–1280px): the 16:9 video/stills are 16:9, but tablet
+     viewports are narrower (4:3, portrait) — `cover` cropped up to ~64% of
+     the frame width. On tablet the media is shown with `contain` instead,
+     so the whole village frame is visible; the -4% overscan and the 1.05
+     resting scale are removed here (they would re-crop the frame), while
+     the push-in zoom to 3.1 is kept. Desktop (>1280px, ~16:9, no crop)
+     is untouched. */
+  @media (min-width: 641px) and (max-width: 1280px) {
+    .fillTone { opacity: 1; }
+    .bg { inset: 0; background-size: contain; }
+    .wideSharp, .wideBlur { transform: scale(1); }
+    .flight { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  }
+
+  /* v2.8.4 phone (<=640px): v2.8.3 fixed the crop with `contain`, but the
+     video then sat as a small centred band (390x219 on a 390x844 phone)
+     with empty screentone above and below it. Fix: only the VIDEO stays
+     `contain` (full frame visible), while the STILLS go back to `cover`
+     as a backdrop that fills the screen. During the flight the blurred
+     village still (.wideBlur, cover) stays visible behind the contain
+     video, so the top/bottom show blurred village, not empty space.
+     After landing, the final frame (.bgOut, cover) fills the screen
+     behind the hero panel the same way. The push-in fallback still
+     (.wideSharp, cover) also fills the screen. */
+  @media (max-width: 640px) {
+    .fillTone { opacity: 1; }
+    .bg { inset: 0; background-size: cover; }
+    .wideSharp, .wideBlur { transform: scale(1); }
+    .flight { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .stage.flying .wideBlur { opacity: 1; }
+  }
+
+  /* Welcome */
+  .welcome { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; cursor: pointer; transition: opacity .3s ease; z-index: 5; padding: 0 18px; text-align: center; }
+  .stage:not(.state-welcome) .welcome { opacity: 0; pointer-events: none; }
+  .welcome h1 { font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(38px, 7.5vw, 84px); letter-spacing: .05em; text-transform: uppercase; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.65); line-height: 1.12; }
+
+  /* Manga dressing for the welcome screen (fades out with the welcome state). */
+  .tone, .wframe, .chapTag, .vtext, .splat {
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .stage.state-welcome .tone, .stage.state-welcome .wframe,
+  .stage.state-welcome .chapTag, .stage.state-welcome .vtext,
+  .stage.state-welcome .splat { opacity: 1; }
+  .tone {
+    position: absolute; inset: 0; z-index: 3;
+    background-image: radial-gradient(circle, rgba(10,10,10,.22) 1.1px, transparent 1.35px);
+    background-size: 9px 9px;
+  }
+  .wframe { position: absolute; inset: 14px; z-index: 4; border: 3px solid #101010; }
+  .wframe::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(16,16,16,.75); }
+  .chapTag {
+    position: absolute; top: 34px; left: 34px; z-index: 6;
+    border: 2px solid #fff; color: #fff; background: transparent;
+    padding: 8px 14px 9px; text-align: center;
+    text-shadow: 0 1px 0 rgba(0,0,0,.55); box-shadow: 0 1px 0 rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .chapTag .big { display: block; font-size: clamp(20px, 3vw, 30px); font-weight: 700; letter-spacing: .28em; line-height: 1.15; }
+  .chapTag .small { display: block; font-size: clamp(9px, 1.2vw, 12px); letter-spacing: .34em; margin-top: 3px; }
+  .vtext {
+    position: absolute; z-index: 6; color: #fff;
+    writing-mode: vertical-rl; letter-spacing: .42em;
+    font-size: clamp(12px, 1.7vw, 17px); font-weight: 600;
+    text-shadow: 0 1px 0 rgba(0,0,0,.6);
+  }
+  .vtext.right { right: 36px; top: 50%; transform: translateY(-50%); }
+  .vtext.left { left: 36px; bottom: 40px; font-size: clamp(10px, 1.4vw, 14px); opacity: 0; }
+  .stage.state-welcome .vtext.left { opacity: .92; }
+  .splat { position: absolute; z-index: 4; background: #0b0b0b; }
+  .splat.a { left: 26px; bottom: 24px; width: 54px; height: 44px; border-radius: 58% 42% 55% 45% / 52% 58% 42% 48%; transform: rotate(-14deg); }
+  .splat.b { right: 30px; top: 26px; width: 38px; height: 32px; border-radius: 45% 55% 48% 52% / 58% 44% 56% 42%; transform: rotate(18deg); }
+  .splat.c { left: 92px; bottom: 58px; width: 10px; height: 9px; border-radius: 50% 46% 55% 45%; }
+  .splat.d { right: 84px; top: 66px; width: 8px; height: 8px; border-radius: 46% 54% 48% 52%; }
+  .stage.state-welcome .welcome h1 {
+    transform: rotate(-2deg);
+    -webkit-text-stroke: 1.2px #0c0c0c;
+  }
+  .stage.state-welcome .press {
+    background: #0c0c0c; color: #fff; padding: 9px 20px 10px;
+    border: 2px solid #fff; transform: rotate(-1deg);
+    box-shadow: 0 3px 0 rgba(0,0,0,.45);
+  }
+  .press { font-size: clamp(12px, 1.6vw, 15px); letter-spacing: .38em; text-transform: uppercase; color: #e8e8e8; animation: blink 1.15s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Ink splash (all code: one SVG blot + droplet elements, transform/opacity only) */
+  .ink { position: absolute; inset: 0; z-index: 8; pointer-events: none; visibility: hidden; }
+  .stage.ink-on .ink { visibility: visible; }
+  .ink svg { width: 100%; height: 100%; display: block; }
+  .ink .drop {
+    position: absolute; left: 50%; top: 50%; border-radius: 50%;
+    background: #060606; opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(1);
+  }
+  .stage.ink-on .ink .drop {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--d)) scale(.25);
+    transition: transform .62s cubic-bezier(.16, .84, .3, 1), opacity .5s ease .3s;
+  }
+  .stage.ink-open .ink .drop { opacity: 0; }
+
+  /* Hero content: centered in the frame */
+  .hero { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 22px; pointer-events: none; }
+  .hero .fade { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+  .stage.hero .hero .fade { opacity: 1; transform: none; }
+  .hero .fade.d1 { transition-delay: .15s; }
+  .hero .fade.d2 { transition-delay: .45s; }
+  .hero h2 { font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(34px, 6.4vw, 72px); letter-spacing: .045em; text-transform: uppercase; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.6); line-height: 1.1; }
+  .hero .role { margin-top: 8px; font-size: clamp(13px, 2vw, 19px); font-weight: 700; letter-spacing: .32em; text-transform: uppercase; }
+  .hero .tag { margin-top: 16px; max-width: 700px; font-family: "Courier New", monospace; font-weight: 700; font-size: clamp(13.5px, 1.8vw, 16.5px); line-height: 1.6; color: #f2f2f2; min-height: 3.2em; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 10px rgba(0,0,0,.95); white-space: pre-line; }
+  .caret { display: inline-block; width: .55em; height: 1em; margin-left: 2px; background: #f4f4f4; vertical-align: -0.12em; animation: blink .55s steps(1) infinite; }
+
+  .replay { position: fixed; right: 16px; bottom: 14px; z-index: 20; background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4; font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+  .stage.hero ~ .replay { opacity: 1; pointer-events: auto; }
+  .replay:hover { background: #f4f4f4; color: #0c0c0c; }
+</style>
+</head>
+<body>
+  <div class="stage state-welcome" id="stage">
+    <div class="fillTone" aria-hidden="true"></div>
+    <div class="bg wideSharp"></div>
+    <video class="flight" id="flightVid" muted playsinline preload="auto" src="../proto-hero/zoom-flight.mp4"></video>
+    <div class="bg wideBlur"></div>
+    <div class="bg bgOut"></div>
+    <div class="shade"></div>
+    <div class="heroTone" aria-hidden="true"></div>
+    <div class="heroHalftone" aria-hidden="true"></div>
+    <div class="toneSeam" aria-hidden="true"></div>
+    <div class="heroFrame" aria-hidden="true"></div>
+
+    <div class="hero" aria-hidden="true">
+      <div class="speedlines" aria-hidden="true"></div>
+      <div class="narration fade d0">
+        <span class="sfx" aria-hidden="true">ドドン</span>
+        <h2 class="fade d1">Ryan Fahri Atanto</h2>
+        <p class="role fade d2">Network Operation Engineer</p>
+        <p class="tag"><span id="typed"></span><span class="caret" id="caret" style="display:none"></span></p>
+      </div>
+    </div>
+
+    <p class="hvtext right" aria-hidden="true">第一話</p>
+    <p class="hvtext left" aria-hidden="true">ポートフォリオ</p>
+    <img class="sumi a" src="../proto-hero/assets/ink-splash.png" alt="" aria-hidden="true">
+    <img class="sumi b" src="../proto-hero/assets/ink-splash-dark.png" alt="" aria-hidden="true">
+    <div class="scrollCue" aria-hidden="true"><span>SCROLL</span><i class="arrow"></i></div>
+    <div class="tone" aria-hidden="true"></div>
+    <div class="wframe" aria-hidden="true"></div>
+    <div class="splat a" aria-hidden="true"></div>
+    <div class="splat b" aria-hidden="true"></div>
+    <div class="splat c" aria-hidden="true"></div>
+    <div class="splat d" aria-hidden="true"></div>
+    <div class="chapTag" aria-hidden="true"><span class="big">第一話</span><span class="small">ポートフォリオ</span></div>
+    <p class="vtext right" aria-hidden="true">ようこそ、私のポートフォリオへ</p>
+    <p class="vtext left" aria-hidden="true">物語が始まる</p>
+    <div class="welcome" id="welcome" role="button" tabindex="0" aria-label="Start">
+      <h1>Welcome to<br>my Portfolio</h1>
+      <p class="press">— Press Enter —</p>
+    </div>
+
+    <div class="ink" id="ink" aria-hidden="true">
+      <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+        <path id="inkBlot" fill="#060606" d=""/>
+      </svg>
+    </div>
+  </div>
+  <button class="replay" id="replay">↺ PUTAR ULANG</button>
+
+<script>
+  const stage = document.getElementById("stage");
+  const typed = document.getElementById("typed");
+  const caret = document.getElementById("caret");
+  const blot = document.getElementById("inkBlot");
+  const TAGLINE = "A Network Operation Engineer from Klaten.\nFour years of fiber, faults, and field work — keeping an ISP network,\nand the people on it, connected.";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let running = false, typedTimer = null, inkRaf = null;
+
+  // Irregular ink-blot outlines (unit radii around the centre), drawn from code.
+  const CX = 500, CY = 300;
+  function makePoints(n, rMin, rMax, spikes) {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      pts.push({ a: (i / n) * Math.PI * 2, r: rMin + Math.random() * (rMax - rMin) });
+    }
+    for (let s = 0; s < spikes; s++) {
+      pts[Math.floor(Math.random() * n)].r *= 1.5 + Math.random() * 0.4;
+    }
+    return pts;
+  }
+  const OUTER = makePoints(22, 48, 102, 3);
+  const HOLE = makePoints(18, 50, 100, 2);
+  const HOLE_DX = 38, HOLE_DY = -22;
+  const SATS = [];
+  for (let i = 0; i < 5; i++) {
+    const a = Math.random() * Math.PI * 2;
+    SATS.push({
+      cx: CX + Math.cos(a) * (170 + Math.random() * 90),
+      cy: CY + Math.sin(a) * (130 + Math.random() * 70),
+      pts: makePoints(8, 14, 34, 2), f: 0.7 + Math.random() * 0.5
+    });
+  }
+  const ISLANDS = [];
+  for (let i = 0; i < 4; i++) {
+    ISLANDS.push({ idx: Math.floor(Math.random() * HOLE.length), pts: makePoints(7, 9, 20, 0) });
+  }
+  function smoothClosed(pts) {
+    const n = pts.length;
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const s = mid(pts[n - 1], pts[0]);
+    let d = `M${s[0].toFixed(1)},${s[1].toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], m = mid(p, pts[(i + 1) % n]);
+      d += `Q${p[0].toFixed(1)},${p[1].toFixed(1)} ${m[0].toFixed(1)},${m[1].toFixed(1)}`;
+    }
+    return d + "Z";
+  }
+  function ring(cx, cy, pts, scale) {
+    return smoothClosed(pts.map((p) => [cx + Math.cos(p.a) * p.r * scale, cy + Math.sin(p.a) * p.r * scale]));
+  }
+  function blotPath(grow, holeScale, satScale, tear) {
+    let d = ring(CX, CY, OUTER, grow);
+    if (holeScale > 0) {
+      const hp = HOLE.map((p) => [CX + HOLE_DX + Math.cos(p.a) * p.r * holeScale, CY + HOLE_DY + Math.sin(p.a) * p.r * holeScale]).reverse();
+      d += smoothClosed(hp);
+      if (tear > 0) {
+        for (const isl of ISLANDS) {
+          const hp2 = HOLE[isl.idx];
+          const dist = hp2.r * holeScale * 0.94;
+          d += ring(CX + HOLE_DX + Math.cos(hp2.a) * dist, CY + HOLE_DY + Math.sin(hp2.a) * dist, isl.pts, tear);
+        }
+      }
+    }
+    if (satScale > 0) {
+      for (const s of SATS) d += ring(s.cx, s.cy, s.pts, satScale * s.f);
+    }
+    return d;
+  }
+
+  // Droplets that fly out with the splash.
+  (function buildDrops() {
+    const box = document.getElementById("ink");
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement("i");
+      el.className = "drop";
+      const size = 6 + Math.random() * 15;
+      el.style.width = size + "px";
+      el.style.height = size * (0.6 + Math.random() * 0.5) + "px";
+      el.style.setProperty("--a", Math.round(Math.random() * 360) + "deg");
+      el.style.setProperty("--d", Math.round(120 + Math.random() * 260) + "px");
+      box.appendChild(el);
+    }
+  })();
+
+  function playInk() {
+    stage.classList.add("ink-on");
+    const T_GROW = 300, T_HOLD = 120, T_OPEN = 900;
+    const T1 = T_GROW, T2 = T_GROW + T_HOLD, T3 = T2 + T_OPEN;
+    let tick = 0;
+    const t0 = performance.now();
+    const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+    const easeOutBack = (x) => { const c = 1.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+    function frame(now) {
+      const t = now - t0;
+      if (++tick % 2 && t < T3) { inkRaf = requestAnimationFrame(frame); return; }
+      if (t < T1) {
+        const p = t / T_GROW;
+        blot.setAttribute("d", blotPath(0.15 + easeOutBack(p) * 8.45, 0, easeOut(p), 0));
+      } else if (t < T2) {
+        blot.setAttribute("d", blotPath(8.6, 0, 1, 0));
+        stage.classList.add("ink-open");
+      } else if (t < T3) {
+        const p = (t - T2) / T_OPEN;
+        const tear = p < .55 ? 0 : (p > .8 ? Math.max(0, 1 - (p - .8) / .2) : (p - .55) / .25);
+        const sat = 1 - Math.min(1, Math.max(0, (p - .45) / .45));
+        blot.setAttribute("d", blotPath(8.6, Math.pow(p, 1.6) * 13, sat * sat, tear));
+      } else {
+        stage.classList.remove("ink-on", "ink-open");
+        blot.setAttribute("d", "");
+        inkRaf = null;
+        return;
+      }
+      inkRaf = requestAnimationFrame(frame);
+    }
+    inkRaf = requestAnimationFrame(frame);
+  }
+
+  function typeTagline() {
+    caret.style.display = "inline-block";
+    let i = 0;
+    typedTimer = setInterval(() => {
+      typed.textContent = TAGLINE.slice(0, ++i);
+      if (i >= TAGLINE.length) { clearInterval(typedTimer); setTimeout(() => caret.style.display = "none", 2400); }
+    }, 34);
+  }
+
+  const vid = document.getElementById("flightVid");
+  vid.load();
+  let landed = false;
+  function landHero() {
+    if (landed) return;
+    landed = true;
+    stage.classList.remove("flying", "pushin");
+    stage.classList.add("hero");
+    setTimeout(typeTagline, 850);
+    setTimeout(() => { running = false; vid.pause(); }, 1300);
+  }
+  function fallbackFlight() {
+    if (landed) return;
+    stage.classList.add("pushin");
+    setTimeout(landHero, 2350);
+  }
+  vid.addEventListener("ended", landHero);
+  vid.addEventListener("error", () => { if (running && !landed) fallbackFlight(); });
+
+  function start() {
+    if (running) return;
+    running = true;
+    if (reduced) {
+      stage.classList.remove("state-welcome");
+      stage.classList.add("hero");
+      typed.textContent = TAGLINE;
+      running = false;
+      return;
+    }
+    landed = false;
+    stage.classList.remove("state-welcome");
+    playInk();
+    setTimeout(() => {
+      if (vid.readyState >= 3) {
+        stage.classList.add("flying");
+        vid.currentTime = 0;
+        const p = vid.play();
+        if (p) p.catch(fallbackFlight);
+        setTimeout(landHero, 4600);
+      } else {
+        fallbackFlight();
+      }
+    }, 330);
+  }
+
+  function reset() {
+    clearInterval(typedTimer);
+    if (inkRaf) cancelAnimationFrame(inkRaf);
+    inkRaf = null;
+    blot.setAttribute("d", "");
+    typed.textContent = "";
+    caret.style.display = "none";
+    vid.pause();
+    stage.classList.remove("hero", "pushin", "flying", "ink-on", "ink-open");
+    stage.classList.add("state-welcome");
+    running = false;
+  }
+
+  document.getElementById("welcome").addEventListener("click", start);
+  document.getElementById("replay").addEventListener("click", reset);
+  addEventListener("keydown", (e) => { if (e.key === "Enter") start(); });
+</script>
+</body>
+</html>
