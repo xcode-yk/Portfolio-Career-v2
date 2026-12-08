@@ -104,10 +104,6 @@
     display: inline-flex; align-items: baseline; gap: 12px;
     border: 2px solid #f4f4f4; background: rgba(6,6,6,.82); padding: 8px 16px 9px;
     box-shadow: 3px 3px 0 rgba(0,0,0,.55);
-    transition: transform .2s ease, box-shadow .2s ease;
-  }
-  @media (hover: hover) {
-    .chapTag:hover { transform: translateY(-2px); box-shadow: 5px 5px 0 rgba(0,0,0,.55); }
   }
   .chapTag .jp { font-size: clamp(18px, 2.6vw, 26px); font-weight: 700; letter-spacing: .28em; }
   .chapTag .en { font-size: clamp(11px, 1.4vw, 14px); font-weight: 700; letter-spacing: .34em; text-transform: uppercase; }
@@ -198,7 +194,7 @@
      INSIDE the prompt's clipped content box. (Padding on the <p> itself
      would not collapse: it is part of the item's own box, so the row
      stopped at exactly 14px instead of 0.) */
-  .selectPrompt span { display: inline-block; margin-top: 14px; transition: transform .25s ease; }
+  .selectPrompt span { display: inline-block; margin-top: 14px; }
   @keyframes selectBlink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
   @media (prefers-reduced-motion: reduce) { .selectPrompt { animation: none; } }
 
@@ -235,39 +231,20 @@
   }
   /* Desktop hover is a hint only — never the trigger. */
   @media (hover: hover) and (min-width: 901px) {
-    .stage.landed .content .panels:not(.has-focus) .panel:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 0 0 2px #f4f4f4, 0 18px 50px rgba(0,0,0,.65); }
-    .stage.landed .content .panels:not(.has-focus) .panel:hover .selectPrompt span { transform: translateX(4px); }
-    .stage.landed .content .panels:not(.has-focus) .panel:hover .selectPrompt { animation-duration: .7s; }
+    .stage.landed .content .panels:not(.has-focus) .panel:hover { transform: translateY(-4px); }
   }
-  /* Sakuga click/touch burst — flash + radiating impact lines + SFX
-     lettering, fired only when a panel is OPENED (not on close, not on
-     the ✕ button). Pure CSS/JS, no library: the sakuga-vfx site has no
-     npm package and its GitHub link 404s, so the effect is hand-built
-     here. The burst div is removed after 480ms. */
-  .sakuga { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-  .sakuga .lines { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.85) 0deg 3deg, transparent 3deg 12deg); opacity: .9; animation: sakugaSpin .45s linear both; }
-  .sakuga .flash { position: absolute; inset: 0; background: #fff; animation: sakugaFlash .45s ease both; }
-  .sakuga .sfx { position: relative; font-family: "AntonLocal", Impact, sans-serif; font-size: clamp(48px, 8vw, 84px); color: #fff; text-shadow: 4px 4px 0 #000, -2px -2px 0 #000; animation: sakugaSfx .45s cubic-bezier(.2,1.6,.4,1) both; }
-  @keyframes sakugaFlash { from { opacity: .65; } to { opacity: 0; } }
-  @keyframes sakugaSpin { from { transform: rotate(0deg); } to { transform: rotate(18deg); } }
-  @keyframes sakugaSfx { from { opacity: 0; transform: scale(.5) rotate(-6deg); } 30% { opacity: 1; transform: scale(1.15) rotate(2deg); } to { opacity: 0; transform: scale(1.05) rotate(0deg); } }
-  @keyframes panelShake { 0%, 100% { transform: translate(0,0); } 25% { transform: translate(-3px,2px); } 50% { transform: translate(3px,-2px); } 75% { transform: translate(-2px,-1px); } }
-  .panel.sakuga-hit { animation: panelShake .3s ease; }
   .panel .closeBtn {
     display: none; position: absolute; top: 10px; right: 10px; z-index: 5;
     width: 28px; height: 28px; padding: 0; cursor: pointer;
     background: #0a0a0a; color: #fff; border: 2px solid #f4f4f4;
     font-size: 14px; line-height: 1; font-weight: 800;
-    transition: transform .2s ease, background .2s ease, color .2s ease;
   }
-  .panel .closeBtn:hover { transform: scale(1.2); background: #f4f4f4; color: #0c0c0c; }
   .panel.is-focused .closeBtn { display: block; }
   .panel:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
     .panels, .stage.landed .panels .panel, .panel .desc, .panel .selectWrap { transition-duration: .01ms !important; }
     .panel.is-focused ul:not([hidden]), .panel.is-focused ul:not([hidden]) li { animation: none !important; }
     .selectPrompt { animation: none !important; }
-    .sakuga, .panel.sakuga-hit { display: none !important; animation: none !important; }
   }
 
   /* "Playing transition" chip — visible only while the video runs. */
@@ -286,28 +263,27 @@
     position: fixed; right: 16px; bottom: 14px; z-index: 20;
     background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4;
     font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer;
-    opacity: 0; pointer-events: none; transition: opacity .4s ease, transform .2s ease;
+    opacity: 0; pointer-events: none; transition: opacity .4s ease;
   }
   .stage.landed ~ .replay { opacity: 1; pointer-events: auto; }
-  .replay:hover { background: #f4f4f4; color: #0c0c0c; transform: translateY(-2px); }
+  .replay:hover { background: #f4f4f4; color: #0c0c0c; }
 
   .back {
     position: fixed; left: 16px; bottom: 14px; z-index: 20;
     background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4;
     font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer; text-decoration: none;
-    opacity: 0; pointer-events: none; transition: opacity .4s ease, transform .2s ease;
+    opacity: 0; pointer-events: none; transition: opacity .4s ease;
   }
   .stage.landed ~ .back { opacity: 1; pointer-events: auto; }
-  .back:hover { background: #f4f4f4; color: #0c0c0c; transform: translateY(-2px); }
+  .back:hover { background: #f4f4f4; color: #0c0c0c; }
 
   /* In-flow nav row — mobile only; the fixed corner buttons are hidden there. */
   .navRow { display: none; }
   .navRow .back2, .navRow .replay2 {
     background: rgba(10,10,10,.8); color: #f4f4f4; border: 2px solid #f4f4f4;
     font-size: 13px; letter-spacing: .12em; padding: 7px 14px; cursor: pointer; text-decoration: none;
-    transition: background .2s ease, color .2s ease, transform .2s ease;
   }
-  .navRow .back2:hover, .navRow .replay2:hover { background: #f4f4f4; color: #0c0c0c; transform: translateY(-2px); }
+  .navRow .back2:hover, .navRow .replay2:hover { background: #f4f4f4; color: #0c0c0c; }
 
   @media (max-width: 900px) {
     .panels { grid-template-columns: 1fr; gap: 26px; }
@@ -521,19 +497,6 @@
   const panels = [...document.querySelectorAll(".panel")];
   let focused = null;
 
-  /* Sakuga burst on open: flash + radiating impact lines + "ドン！"
-     SFX lettering, panel shakes for 0.3s, burst div removed after
-     480ms. Only when a panel is OPENED, never on close or on ✕. */
-  function sakugaBurst(p) {
-    if (reduced) return;
-    const b = document.createElement("div");
-    b.className = "sakuga";
-    b.setAttribute("aria-hidden", "true");
-    b.innerHTML = '<div class="lines"></div><div class="flash"></div><div class="sfx">ドン！</div>';
-    p.appendChild(b);
-    p.classList.add("sakuga-hit");
-    setTimeout(() => { b.remove(); p.classList.remove("sakuga-hit"); }, 480);
-  }
   function compactHeight(p) {
     // This panel's own compact height (header only) at the width its
     // column will have once closed. Measured off a throwaway clone:
@@ -546,8 +509,7 @@
       ? (panelsWrap.clientWidth - gap * (tracks - 1)) / tracks
       : panelsWrap.clientWidth;
     const c = p.cloneNode(true);
-    c.classList.remove("is-focused", "closing", "sakuga-hit");
-    const cb = c.querySelector(".sakuga"); if (cb) cb.remove();
+    c.classList.remove("is-focused", "closing");
     const cul = c.querySelector("ul");
     if (cul) cul.hidden = true;
     c.style.cssText = "position:fixed;left:-9999px;top:0;visibility:hidden;"
@@ -632,11 +594,10 @@
     p.setAttribute("aria-expanded", "false");
     p.addEventListener("click", (e) => {
       if (e.target.closest(".closeBtn")) return;
-      if (focused !== p) sakugaBurst(p);
       setFocus(p);
     });
     p.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (focused !== p) sakugaBurst(p); setFocus(p); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFocus(p); }
       if (e.key === "Escape") { e.preventDefault(); clearFocus(); p.blur(); }
     });
   });
