@@ -309,21 +309,60 @@
     .bgEnd { background-size: contain; }
   }
 
+  /* Stacked manga panels for phones (v1.8): two strips that only exist
+     on <=640px, filling the top/bottom of the portrait frame so the
+     valley band in the middle is never flanked by flat black. */
+  .mPanel { display: none; }
+
   /* v1.8 phone (<=640px): same fix as tablet, worse crop. On a portrait
      phone (e.g. 390x844) `cover` showed only ~26% of the 16:9 frame width
      — just the centre waterfall strip, both statues cropped out. On phones
      the media is shown with `contain` too, so the whole valley frame is
-     visible; the letterbox is filled by .fillTone, not flat black. */
+     visible; the letterbox is filled by .fillTone, not flat black.
+     v1.8 revised: that left the top/bottom blank black on phones, same
+     as hero before v2.8.4. So only the VIDEOS stay `contain`; the still
+     (.bgEnd) goes back to `cover` as a backdrop that fills the screen,
+     and two fixed manga panels (chapter header on top, story tag at the
+     bottom) fill the viewport edges. The stage itself gets the valley
+     still as a safety-net background, so no gap is ever flat black. */
   @media (max-width: 640px) {
     .fillTone { opacity: 1; }
     .transVid, .ambVid { object-fit: contain; }
-    .bgEnd { background-size: contain; }
+    .bgEnd { background-size: cover; }
+    .stage { background: #060606 url("../proto-about/assets/about-end.webp") center / cover no-repeat; }
+    .mPanel {
+      display: flex; position: fixed; left: 0; right: 0; z-index: 3;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; pointer-events: none; overflow: hidden;
+      color: #f4f4f4; text-align: center;
+    }
+    .mPanel.top {
+      top: 0; height: 18vh; border-bottom: 3px solid #f4f4f4;
+      background-image:
+        linear-gradient(rgba(6,6,6,.35), rgba(6,6,6,.15) 45%, rgba(6,6,6,.55)),
+        url("../proto-about/assets/about-end.webp");
+      background-size: cover, cover; background-position: center 15%, center 15%;
+    }
+    .mPanel.bottom {
+      bottom: 0; height: 18vh; border-top: 3px solid #f4f4f4;
+      background-image:
+        linear-gradient(rgba(6,6,6,.55), rgba(6,6,6,.35) 55%, rgba(6,6,6,.65)),
+        radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1.35px),
+        url("../proto-about/assets/about-end.webp");
+      background-size: cover, 6px 6px, cover;
+      background-position: center 85%, center, center 85%;
+    }
+    .mPanel .mp-big { font-family: "AntonLocal", Impact, sans-serif; font-size: 26px; letter-spacing: .18em; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.7); background: rgba(6,6,6,.72); border: 2px solid #f4f4f4; padding: 7px 12px; box-shadow: 3px 3px 0 rgba(0,0,0,.55); }
+    .mPanel .mp-small { font-size: 10px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; background: rgba(6,6,6,.72); padding: 4px 8px; }
+    .mPanel.bottom .mp-big { font-size: 18px; letter-spacing: .22em; }
   }
 </style>
 </head>
 <body>
   <div class="stage" id="stage">
     <div class="fillTone" aria-hidden="true"></div>
+    <div class="mPanel top" aria-hidden="true"><span class="mp-big">第一話</span><span class="mp-small">Chapter 1 — About</span></div>
+    <div class="mPanel bottom" aria-hidden="true"><span class="mp-big">始まり</span><span class="mp-small">Where it all began</span></div>
     <div class="bgEnd" aria-hidden="true"></div>
     <video class="ambVid" id="ambVid" muted playsinline loop preload="auto" src="../proto-about/assets/valley-ambient.mp4"></video>
     <video class="transVid" id="transVid" muted playsinline autoplay preload="auto" src="../proto-about/assets/valley-transition.mp4"></video>
